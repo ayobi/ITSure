@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use ITSure, please cite the paper that describes the method."
+title: "ITSure: identify fungal ITS2 sequences at an error rate you choose"
+type: software
+authors:
+  - family-names: "O'Brien"
+    given-names: "Aaron"
+version: "0.2.0"
+license: MIT
+repository-code: "https://github.com/ayobi/ITSure"
+preferred-citation:
+  type: article
+  title: "Identified, absent or unresolved: error-controlled identification of fungal ITS2 sequences against a reference database"
+  authors:
+    - family-names: "O'Brien"
+      given-names: "Aaron"
+    - family-names: "Marín"
+      given-names: "César"
+    - family-names: "Parada"
+      given-names: "Pilar"
+  journal: "IMA Fungus"
+  status: in-press

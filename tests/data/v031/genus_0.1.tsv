@@ -1,0 +1,201 @@
+query_id	tier	set_size	best_identity	absence_p_tier	absence_p_single	candidates
+new_species_of_Madeupgenus21133	identified	1	96.30	0.84138	0.85121	Madeupgenus21133:96.3
+new_species_of_Madeupgenus22212	unresolved	2	97.10	0.96552	0.95848	Madeupgenus22211:97.1,Madeupgenus22212:96.7
+new_species_of_Madeupgenus12111	absent	0	92.90	0.048276	0.044983	
+new_species_of_Madeupgenus12222	unresolved	2	94.60	0.35862	0.35294	Madeupgenus12222:94.6,Madeupgenus12221:94.2
+new_species_of_Madeupgenus21113	identified	1	95.10	0.49655	0.49827	Madeupgenus21113:95.1
+new_species_of_Madeupgenus22112	identified	1	95.00	0.46207	0.46021	Madeupgenus22112:95.0
+new_species_of_Madeupgenus22232	identified	1	94.10	0.1931	0.19723	Madeupgenus22232:94.1
+new_species_of_Madeupgenus11113	identified	1	95.30	0.50345	0.51211	Madeupgenus11113:95.3
+new_species_of_Madeupgenus21211	identified	1	97.10	0.96552	0.95848	Madeupgenus21211:97.1
+new_species_of_Madeupgenus11114	identified	1	93.70	0.13103	0.12457	Madeupgenus11114:93.7
+new_species_of_Madeupgenus22132	unresolved	2	95.50	0.62759	0.63322	Madeupgenus22132:95.5,Madeupgenus22131:95.4
+new_species_of_Madeupgenus12214	identified	1	93.00	0.062069	0.055363	Madeupgenus12214:93.0
+new_species_of_Madeupgenus12131	identified	1	96.70	0.92414	0.92388	Madeupgenus12131:96.7
+new_species_of_Madeupgenus11111	unresolved	2	95.70	0.63448	0.6436	Madeupgenus11111:95.7,Madeupgenus11112:95.3
+new_species_of_Madeupgenus11123	identified	1	95.80	0.68966	0.68858	Madeupgenus11123:95.8
+new_species_of_Madeupgenus21121	unresolved	2	95.40	0.56552	0.57785	Madeupgenus21121:95.4,Madeupgenus21122:95.3
+new_species_of_Madeupgenus12224	absent	0	92.60	0.041379	0.034602	
+new_species_of_Madeupgenus11224	identified	1	94.10	0.1931	0.19723	Madeupgenus11224:94.1
+new_species_of_Madeupgenus21234	absent	0	92.00	0.013793	0.013841	
+new_species_of_Madeupgenus21123	identified	1	96.20	0.78621	0.81315	Madeupgenus21123:96.2
+new_species_of_Madeupgenus12223	identified	1	95.40	0.56552	0.57785	Madeupgenus12223:95.4
+new_species_of_Madeupgenus22111	unresolved	2	95.00	0.46207	0.46021	Madeupgenus22111:95.0,Madeupgenus22112:95.0
+new_species_of_Madeupgenus12232	unresolved	2	94.50	0.28966	0.28374	Madeupgenus12231:94.5,Madeupgenus12232:94.5
+new_species_of_Madeupgenus11234	identified	1	95.80	0.68966	0.68858	Madeupgenus11234:95.8
+new_species_of_Madeupgenus21231	unresolved	2	96.40	0.84138	0.85121	Madeupgenus21232:96.4,Madeupgenus21231:96.0
+new_species_of_Madeupgenus22123	identified	1	95.80	0.68966	0.68858	Madeupgenus22123:95.8
+new_species_of_Madeupgenus21212	unresolved	2	96.30	0.84138	0.85121	Madeupgenus21211:96.3,Madeupgenus21212:95.5
+new_species_of_Madeupgenus11212	identified	1	97.00	0.93103	0.93426	Madeupgenus11212:97.0
+new_species_of_Madeupgenus21224	identified	1	96.30	0.84138	0.85121	Madeupgenus21224:96.3
+new_species_of_Madeupgenus12134	identified	1	93.40	0.089655	0.089965	Madeupgenus12134:93.4
+new_species_of_Madeupgenus11211	identified	1	96.60	0.88276	0.88235	Madeupgenus11212:96.6
+new_species_of_Madeupgenus12213	identified	1	94.60	0.35862	0.35294	Madeupgenus12213:94.6
+new_species_of_Madeupgenus12113	identified	1	95.00	0.46207	0.46021	Madeupgenus12113:95.0
+new_species_of_Madeupgenus21134	identified	1	95.10	0.49655	0.49827	Madeupgenus21134:95.1
+new_species_of_Madeupgenus21122	identified	1	95.80	0.68966	0.68858	Madeupgenus21122:95.8
+new_species_of_Madeupgenus21223	identified	1	95.10	0.49655	0.49827	Madeupgenus21223:95.1
+new_species_of_Madeupgenus21232	unresolved	2	96.30	0.84138	0.85121	Madeupgenus21232:96.3,Madeupgenus21231:95.5
+new_species_of_Madeupgenus11134	identified	1	93.20	0.075862	0.072664	Madeupgenus11134:93.2
+new_species_of_Madeupgenus22223	absent	0	92.50	0.041379	0.031142	
+new_species_of_Madeupgenus11233	identified	1	97.50	0.97931	0.97924	Madeupgenus11233:97.5
+new_species_of_Madeupgenus12122	unresolved	2	96.20	0.78621	0.81315	Madeupgenus12122:96.2,Madeupgenus12121:95.8
+new_species_of_Madeupgenus12132	identified	1	97.50	0.97931	0.97924	Madeupgenus12131:97.5
+new_species_of_Madeupgenus11121	unresolved	2	94.50	0.28966	0.28374	Madeupgenus11122:94.5,Madeupgenus11121:93.7
+new_species_of_Madeupgenus21233	identified	1	95.90	0.71724	0.74048	Madeupgenus21233:95.9
+new_species_of_Madeupgenus12133	identified	1	94.70	0.38621	0.38062	Madeupgenus12133:94.7
+new_species_of_Madeupgenus11223	identified	1	95.80	0.68966	0.68858	Madeupgenus11223:95.8
+new_species_of_Madeupgenus11131	unresolved	2	95.70	0.63448	0.6436	Madeupgenus11132:95.7,Madeupgenus11131:94.9
+new_species_of_Madeupgenus12231	identified	1	96.20	0.78621	0.81315	Madeupgenus12231:96.2
+new_species_of_Madeupgenus22114	identified	1	93.70	0.13103	0.12457	Madeupgenus22114:93.7
+new_species_of_Madeupgenus11133	identified	1	93.20	0.075862	0.072664	Madeupgenus11133:93.2
+new_species_of_Madeupgenus12221	identified	1	95.90	0.71724	0.74048	Madeupgenus12222:95.9
+new_species_of_Madeupgenus11222	identified	1	93.30	0.082759	0.079585	Madeupgenus11222:93.3
+new_species_of_Madeupgenus22131	unresolved	2	96.30	0.84138	0.85121	Madeupgenus22132:96.3,Madeupgenus22131:96.2
+new_species_of_Madeupgenus12212	unresolved	2	96.70	0.92414	0.92388	Madeupgenus12211:96.7,Madeupgenus12212:95.9
+new_species_of_Madeupgenus12123	identified	1	95.90	0.71724	0.74048	Madeupgenus12123:95.9
+new_species_of_Madeupgenus22231	unresolved	2	96.20	0.78621	0.81315	Madeupgenus22232:96.2,Madeupgenus22231:95.8
+new_species_of_Madeupgenus21214	identified	1	95.90	0.71724	0.74048	Madeupgenus21214:95.9
+new_species_of_Madeupgenus22134	identified	1	96.70	0.92414	0.92388	Madeupgenus22134:96.7
+new_species_of_Madeupgenus22233	identified	1	95.50	0.62759	0.63322	Madeupgenus22233:95.5
+new_species_of_Madeupgenus22214	identified	1	96.60	0.88276	0.88235	Madeupgenus22214:96.6
+new_genus_Madeupgenus11135	absent	0	89.80	0.0068966	0.0034602	
+new_genus_Madeupgenus21135	absent	0	86.80	0.0068966	0.0034602	
+new_genus_Madeupgenus12125	absent	0	88.70	0.0068966	0.0034602	
+new_genus_Madeupgenus21235	absent	0	90.20	0.0068966	0.0034602	
+new_genus_Madeupgenus21125	absent	0	83.30	0.0068966	0.0034602	
+new_genus_Madeupgenus12115	absent	0	89.60	0.0068966	0.0034602	
+new_genus_Madeupgenus11235	absent	0	87.40	0.0068966	0.0034602	
+new_genus_Madeupgenus22135	absent	0	86.80	0.0068966	0.0034602	
+new_genus_Madeupgenus11215	absent	0	87.20	0.0068966	0.0034602	
+new_genus_Madeupgenus12235	absent	0	89.50	0.0068966	0.0034602	
+new_genus_Madeupgenus12225	absent	0	84.70	0.0068966	0.0034602	
+new_genus_Madeupgenus12215	absent	0	88.90	0.0068966	0.0034602	
+new_genus_Madeupgenus11125	absent	0	84.70	0.0068966	0.0034602	
+new_genus_Madeupgenus22115	absent	0	86.20	0.0068966	0.0034602	
+new_genus_Madeupgenus21115	absent	0	85.60	0.0068966	0.0034602	
+random_1	absent	0	0.00	0.0068966	0.0034602	
+random_2	absent	0	0.00	0.0068966	0.0034602	
+random_3	absent	0	0.00	0.0068966	0.0034602	
+random_4	absent	0	0.00	0.0068966	0.0034602	
+random_5	absent	0	0.00	0.0068966	0.0034602	
+changed_1	identified	1	96.70	0.92414	0.92388	Madeupgenus21112:96.7
+changed_2	identified	1	97.10	0.96552	0.95848	Madeupgenus22234:97.1
+changed_3	absent	0	87.30	0.0068966	0.0034602	
+changed_4	absent	0	88.90	0.0068966	0.0034602	
+changed_5	identified	1	97.00	0.93103	0.93426	Madeupgenus11222:97.0
+changed_6	absent	0	86.80	0.0068966	0.0034602	
+changed_7	identified	1	97.10	0.96552	0.95848	Madeupgenus12131:97.1
+changed_8	absent	0	91.20	0.0068966	0.0034602	
+changed_9	absent	0	92.40	0.034483	0.027682	
+changed_10	absent	0	87.20	0.0068966	0.0034602	
+changed_11	identified	1	96.70	0.92414	0.92388	Madeupgenus21132:96.7
+changed_12	identified	1	96.70	0.92414	0.92388	Madeupgenus12133:96.7
+changed_13	absent	0	87.50	0.0068966	0.0034602	
+changed_14	identified	1	95.40	0.56552	0.57785	Madeupgenus21131:95.4
+changed_15	absent	0	87.80	0.0068966	0.0034602	
+changed_16	absent	0	92.90	0.048276	0.044983	
+changed_17	identified	1	97.10	0.96552	0.95848	Madeupgenus22124:97.1
+changed_18	absent	0	82.00	0.0068966	0.0034602	
+changed_19	absent	0	90.80	0.0068966	0.0034602	
+changed_20	absent	0	85.50	0.0068966	0.0034602	
+changed_21	identified	1	95.00	0.46207	0.46021	Madeupgenus21134:95.0
+changed_22	absent	0	90.20	0.0068966	0.0034602	
+changed_23	absent	0	82.40	0.0068966	0.0034602	
+changed_24	identified	1	97.50	0.97931	0.97924	Madeupgenus11234:97.5
+changed_25	identified	1	97.40	0.96552	0.9654	Madeupgenus12231:97.4
+changed_26	absent	0	92.00	0.013793	0.013841	
+changed_27	absent	0	91.40	0.0068966	0.010381	
+changed_28	absent	0	84.40	0.0068966	0.0034602	
+changed_29	identified	1	96.00	0.71724	0.74048	Madeupgenus21221:96.0
+changed_30	identified	1	93.90	0.17241	0.17647	Madeupgenus21231:93.9
+changed_31	absent	0	88.50	0.0068966	0.0034602	
+changed_32	absent	0	91.00	0.0068966	0.0034602	
+changed_33	absent	0	89.30	0.0068966	0.0034602	
+changed_34	identified	1	98.40	1	1	Madeupgenus21212:98.4
+changed_35	absent	0	79.90	0.0068966	0.0034602	
+changed_36	absent	0	84.20	0.0068966	0.0034602	
+changed_37	absent	0	87.10	0.0068966	0.0034602	
+changed_38	identified	1	97.90	0.9931	0.99654	Madeupgenus12211:97.9
+changed_39	absent	0	87.80	0.0068966	0.0034602	
+changed_40	absent	0	81.20	0.0068966	0.0034602	
+changed_41	identified	1	96.40	0.84138	0.85121	Madeupgenus21221:96.4
+changed_42	absent	0	84.90	0.0068966	0.0034602	
+changed_43	absent	0	90.40	0.0068966	0.0034602	
+changed_44	absent	0	85.90	0.0068966	0.0034602	
+changed_45	absent	0	84.80	0.0068966	0.0034602	
+changed_46	absent	0	84.00	0.0068966	0.0034602	
+changed_47	absent	0	82.90	0.0068966	0.0034602	
+changed_48	absent	0	87.00	0.0068966	0.0034602	
+changed_49	identified	1	96.30	0.84138	0.85121	Madeupgenus21223:96.3
+changed_50	absent	0	88.10	0.0068966	0.0034602	
+changed_51	absent	0	92.20	0.02069	0.020761	
+changed_52	absent	0	86.80	0.0068966	0.0034602	
+changed_53	identified	1	93.00	0.062069	0.055363	Madeupgenus22224:93.0
+changed_54	absent	0	85.20	0.0068966	0.0034602	
+changed_55	absent	0	85.00	0.0068966	0.0034602	
+changed_56	identified	1	97.40	0.96552	0.9654	Madeupgenus11131:97.4
+changed_57	absent	0	89.50	0.0068966	0.0034602	
+changed_58	absent	0	80.30	0.0068966	0.0034602	
+changed_59	identified	1	96.30	0.84138	0.85121	Madeupgenus22224:96.3
+changed_60	identified	1	93.80	0.15862	0.16263	Madeupgenus11221:93.8
+changed_61	identified	1	97.60	0.97931	0.97924	Madeupgenus21112:97.6
+changed_62	absent	0	88.60	0.0068966	0.0034602	
+changed_63	identified	1	97.90	0.9931	0.99654	Madeupgenus12121:97.9
+changed_64	identified	1	95.50	0.62759	0.63322	Madeupgenus12211:95.5
+changed_65	absent	0	85.10	0.0068966	0.0034602	
+changed_66	identified	1	95.00	0.46207	0.46021	Madeupgenus12114:95.0
+changed_67	absent	0	90.40	0.0068966	0.0034602	
+changed_68	absent	0	83.50	0.0068966	0.0034602	
+changed_69	absent	0	82.10	0.0068966	0.0034602	
+changed_70	absent	0	85.20	0.0068966	0.0034602	
+changed_71	identified	1	97.20	0.96552	0.9654	Madeupgenus21234:97.2
+changed_72	identified	1	96.10	0.71724	0.74048	Madeupgenus11111:96.1
+changed_73	absent	0	84.20	0.0068966	0.0034602	
+changed_74	identified	1	95.60	0.62759	0.63322	Madeupgenus21221:95.6
+changed_75	absent	0	84.10	0.0068966	0.0034602	
+changed_76	absent	0	92.10	0.02069	0.020761	
+changed_77	identified	1	97.40	0.96552	0.9654	Madeupgenus11132:97.4
+changed_78	identified	1	97.10	0.96552	0.95848	Madeupgenus22231:97.1
+changed_79	absent	0	83.10	0.0068966	0.0034602	
+changed_80	absent	0	92.40	0.034483	0.027682	
+changed_81	absent	0	86.20	0.0068966	0.0034602	
+changed_82	absent	0	91.20	0.0068966	0.0034602	
+changed_83	identified	1	95.80	0.68966	0.68858	Madeupgenus12132:95.8
+changed_84	identified	1	95.50	0.62759	0.63322	Madeupgenus12134:95.5
+changed_85	absent	0	90.90	0.0068966	0.0034602	
+changed_86	identified	1	97.50	0.97931	0.97924	Madeupgenus21122:97.5
+changed_87	absent	0	88.50	0.0068966	0.0034602	
+changed_88	absent	0	86.90	0.0068966	0.0034602	
+changed_89	absent	0	92.80	0.041379	0.034602	
+changed_90	identified	1	98.30	1	1	Madeupgenus22214:98.3
+changed_91	identified	1	99.20	1	1	Madeupgenus11122:99.2
+changed_92	identified	1	97.10	0.96552	0.95848	Madeupgenus22222:97.1
+changed_93	identified	1	95.30	0.50345	0.51211	Madeupgenus11122:95.3
+changed_94	absent	0	83.80	0.0068966	0.0034602	
+changed_95	identified	1	94.70	0.38621	0.38062	Madeupgenus21211:94.7
+changed_96	identified	1	93.40	0.089655	0.089965	Madeupgenus21214:93.4
+changed_97	absent	0	89.30	0.0068966	0.0034602	
+changed_98	identified	1	93.10	0.062069	0.058824	Madeupgenus22221:93.1
+changed_99	absent	0	87.10	0.0068966	0.0034602	
+changed_100	identified	1	97.50	0.97931	0.97924	Madeupgenus11121:97.5
+changed_101	absent	0	91.50	0.0068966	0.010381	
+changed_102	identified	1	94.60	0.35862	0.35294	Madeupgenus11223:94.6
+changed_103	identified	1	96.20	0.78621	0.81315	Madeupgenus22112:96.2
+changed_104	identified	1	95.50	0.62759	0.63322	Madeupgenus22134:95.5
+changed_105	identified	1	96.70	0.92414	0.92388	Madeupgenus22231:96.7
+changed_106	absent	0	91.40	0.0068966	0.010381	
+changed_107	absent	0	84.10	0.0068966	0.0034602	
+changed_108	absent	0	88.00	0.0068966	0.0034602	
+changed_109	identified	1	96.20	0.78621	0.81315	Madeupgenus22112:96.2
+changed_110	identified	1	93.80	0.15862	0.16263	Madeupgenus12112:93.8
+changed_111	identified	1	95.40	0.56552	0.57785	Madeupgenus21123:95.4
+changed_112	identified	1	97.90	0.9931	0.99654	Madeupgenus12221:97.9
+changed_113	identified	1	99.20	1	1	Madeupgenus21132:99.2
+changed_114	identified	1	96.20	0.78621	0.81315	Madeupgenus22211:96.2
+changed_115	absent	0	90.50	0.0068966	0.0034602	
+changed_116	absent	0	86.50	0.0068966	0.0034602	
+changed_117	identified	1	97.90	0.9931	0.99654	Madeupgenus12223:97.9
+changed_118	absent	0	83.10	0.0068966	0.0034602	
+changed_119	identified	1	99.10	1	1	Madeupgenus11122:99.1
+changed_120	absent	0	84.40	0.0068966	0.0034602	
