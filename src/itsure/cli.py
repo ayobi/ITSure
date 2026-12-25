@@ -41,8 +41,8 @@ def run_identify(args):
 
 def run_build(args):
     from .reference import build
-    build(args.unite, args.output, name=args.name, seed=args.seed, threads=args.threads,
-          force=args.force, say=tell)
+    build(args.unite, args.output, name=args.name, as_paper=args.as_paper, seed=args.seed,
+          threads=args.threads, force=args.force, say=tell)
     print(f"Reference: {args.output}")
 
 
@@ -90,8 +90,11 @@ def parser():
     c.add_argument("unite", help="UNITE FASTA for Fungi, already cut to ITS2 with ITSx (may be gzipped)")
     c.add_argument("-o", "--output", required=True, metavar="FOLDER", help="reference folder to make")
     c.add_argument("--name", help="what to call it in results, such as 'UNITE 10.0' (default: the folder name)")
+    c.add_argument("--as-paper", action="store_true",
+                   help="calibrate as in the paper, with one random species per genus. Faster, and needed to "
+                        "repeat its results")
     c.add_argument("--seed", type=whole(0), metavar="N",
-                   help="make other random choices than those of the paper, the default")
+                   help="with --as-paper: make other random choices than those of the paper")
     c.add_argument("--force", action="store_true", help="replace an existing reference")
 
     c = command("demo", run_demo, "try ITSure on a small made-up example")

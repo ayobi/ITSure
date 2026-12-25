@@ -63,8 +63,8 @@ Other options are `--rank species` or `family`, `--candidates 0` to list every c
 ## What the error rate covers
 
 - **If the genus of a sequence is in the reference**, the chance of a wrong decision is at most the
-  rate you chose. Wrong means declared absent, given another genus, or given a list that leaves out
-  the right one.
+  rate you chose, as long as your sequences are like those in the reference. Wrong means declared
+  absent, given another genus, or given a list that leaves out the right one.
 - **Names above genus are covered too.** If the right genus is on the list, whatever all the
   candidates share is right as well.
 - **If its genus is not in the reference, nothing is promised.** It should come out absent, but it
@@ -87,27 +87,40 @@ ITSx -i sh_general_release_dynamic_20.11.2026.fasta -o unite -t F --preserve T -
 itsure build unite.ITS2.fasta --output unite_10.2 --name "UNITE 10.2"
 ```
 
-You only do this once per release. ITSure sets some sequences aside, looks at how well they match
-the rest, and learns from that where to draw its lines. The folder it makes holds the sequences,
-their names and this calibration. The calibration only fits the sequences it was made with, so ITSure
-refuses a folder whose files have been changed.
+You only do this once per release, and it can take a while: a few minutes on a server with 32 threads,
+and longer on a laptop. ITSure matches all sequences against each other. Then it asks for every species
+in turn: if this species were missing, how well would its sequences still match their genus? From that
+it learns where to draw its lines. For family rank it asks the same about every genus, and for species
+rank about every single sequence. Nothing in this is random, so the same UNITE file always gives the
+same decisions.
 
-### The random choice behind a reference
+The folder it makes holds the sequences, their names and this calibration. The calibration only fits
+the sequences it was made with, so ITSure refuses a folder whose files have been changed.
 
-Which sequences are set aside is a random choice. ITSure makes the choice of the paper, so everyone who
-builds a reference from the same file gets the same decisions. Another choice (`--seed`) gives slightly
-different ones. With UNITE 10.0 and the soil sequences of the paper, ten other choices identified between
-20% and 26% of the sequences, against 24% with the paper's. Any two disagreed on about 3% of the
-sequences on average, and on 7% at most. The error rate holds on average over such choices.
+## Does the error rate hold?
 
-So use one reference for a whole study, and name it in your Methods. `tools/draws.py` repeats this test
-with your own reference and sequences.
+We built a reference from UNITE 10.0 (February 2025) and tested it on 10,264 sequences that UNITE 10.2
+(November 2026) names and that the reference did not hold, all from genera it did hold.
 
-## Checked against the paper
+| error rate asked for | 5% | 10% | 20% |
+|---|---|---|---|
+| wrong decisions | 2.2% | 5.1% | 12.0% |
+| wrong decisions on new species of those genera (2,574 sequences) | 3.5% | 8.2% | 17.4% |
 
-ITSure gives the results of the paper. On its 4,605 soil sequences, against UNITE 10.0 (19.02.2025) at
-genus rank and a 10% error rate, every outcome and every list of candidates is the same as with the
-paper's scripts (its-novelty v0.3.1): 1,095 sequences identified, 2,717 unresolved and 793 absent.
+At an error rate of 10%, ITSure gave the right genus to 35% of these sequences, and 3% of all the genus
+names it gave were wrong, sequences of missing genera included. Taking the genus of the best match at
+97% identity or more did that for 30% of them, and 7% of the names were wrong. [evaluation](evaluation)
+has the details, and what was decided before the test was run.
+
+## Repeat the paper
+
+The paper made a random choice where ITSure takes every species in turn. It held out one random species
+of every genus and split those sequences into two random halves. `itsure build --as-paper` does the same,
+with the seeds of the paper. It is also faster.
+
+With such a reference, ITSure gives the results of the paper. On its 4,605 soil sequences, against UNITE
+10.0 at genus rank and a 10% error rate, every outcome and every list of candidates is the same as with
+the paper's scripts (its-novelty v0.3.1): 1,095 sequences identified, 2,717 unresolved and 793 absent.
 
 A wider comparison used the same soil sequences against 11,000 public ITS2 sequences of CBS strains (from
 [dnabarcoder](https://github.com/vuthuyduong/dnabarcoder)), at three ranks and five error rates.
@@ -117,8 +130,10 @@ A wider comparison used the same soil sequences against 11,000 public ITS2 seque
   percent and keeps it. This also makes 840 candidate lists longer.
 - With the rounding fixed in the scripts, every row was the same.
 
-`tools/compare_v031.py` compares any pair of tables. The tests in `tests/` include a smaller
-comparison of the same kind. [evaluation](evaluation) holds a test on sequences that UNITE added later.
+The random choice does matter. Ten other seeds (`--as-paper --seed N`) identified between 20% and 26% of
+the soil sequences, against 24% in the paper, and any two of them disagreed on about 3% of the sequences.
+That luck is why ITSure now takes every species in turn. `tools/draws.py` repeats this test with your own
+reference and sequences, and `tools/compare_v031.py` compares any table with one from the paper's scripts.
 
 ## Cite
 

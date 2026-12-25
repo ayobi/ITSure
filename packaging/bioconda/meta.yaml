@@ -1,7 +1,7 @@
-# Draft recipe. After the v0.2.0 release on GitHub, fill in the checksum:
-#   curl -sL https://github.com/ayobi/ITSure/archive/refs/tags/v0.2.0.tar.gz | sha256sum
+# Draft recipe. After the v0.3.0 release on GitHub, fill in the checksum:
+#   curl -sL https://github.com/ayobi/ITSure/archive/refs/tags/v0.3.0.tar.gz | sha256sum
 {% set name = "itsure" %}
-{% set version = "0.2.0" %}
+{% set version = "0.3.0" %}
 
 package:
   name: {{ name }}

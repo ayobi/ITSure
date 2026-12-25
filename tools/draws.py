@@ -3,10 +3,10 @@
 
   python3 tools/draws.py UNITE_ITS2.fasta MY_ITS2.fasta [--draws 10] [--error-rate 0.10] [--threads 32]
 
-itsure build holds out one random species of every genus and splits those sequences into two
-random halves. This script makes that choice again and again at genus rank, with the seeds of the
-paper and then with 0, 1, 2 and so on, and decides on the same sequences each time. Your sequences
-are searched only once.
+The paper, and itsure build --as-paper, hold out one random species of every genus and split those
+sequences into two random halves. This script makes that choice again and again at genus rank, with
+the seeds of the paper and then with 0, 1, 2 and so on, and decides on the same sequences each time.
+Your sequences are searched only once.
 """
 
 import argparse
@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from itsure import Problem                                                       # noqa: E402
 from itsure.decide import Limits                                                 # noqa: E402
 from itsure.identify import OUTCOMES, read_sequences                             # noqa: E402
-from itsure.reference import calibrate, read_unite                               # noqa: E402
+from itsure.reference import calibrate_as_paper, read_unite                      # noqa: E402
 from itsure.search import SHORTEST, best_matches, default_threads                # noqa: E402
 from itsure.unite import GENUS, PAPER_SEEDS                                      # noqa: E402
 
@@ -43,8 +43,8 @@ def main():
     print("choice      held out  absent to  width   " + "".join(f"{o:>12}" for o in OUTCOMES))
     runs = []
     for label, seeds in [("paper", PAPER_SEEDS)] + [(f"seed {k}", dict.fromkeys(PAPER_SEEDS, k)) for k in range(a.draws)]:
-        rows = calibrate(records, sequence_of, "genus", seeds, a.threads)
-        x = Limits([(half, best, own) for _, half, _, _, best, own in rows], a.error_rate)
+        rows = calibrate_as_paper(records, sequence_of, "genus", seeds, a.threads)
+        x = Limits([(use, best, own, weight) for _, use, _, _, best, own, weight in rows], a.error_rate)
         runs.append([x.decide(m)[0] for m in matches])
         c, tenth = Counter(runs[-1]), lambda v: "never" if v is None else f"{v / 10:.1f}"
         print(f"{label:10}{len(rows):10,}{tenth(x.absent_to):>11}{tenth(x.width):>7}   "

@@ -5,8 +5,8 @@
 
 The second file is what conformal_tiers.py writes with --apply-best. Both must be made from the
 same sequences and reference, at the same rank and error rate, and with the same random choices.
-ITSure makes those of the paper unless it is told otherwise: prep_split.py --mode lso --seed 42 at
-genus rank, and seed 0 for the other splits. Differences to expect then:
+itsure build --as-paper makes those of the paper: prep_split.py --mode lso --seed 42 at genus rank,
+and seed 0 for the other splits. Differences to expect then:
 
 - Candidates that sit exactly on the edge. The scripts worked with decimals, and rounding
   sometimes dropped them. ITSure counts in whole tenths of a percent and keeps them.

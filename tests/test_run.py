@@ -4,14 +4,18 @@ import csv
 import gzip
 import json
 import os
+import random
 import shutil
 
 import pytest
 
 from itsure import Problem
 from itsure.cli import main
+from itsure.fasta import read_fasta
 from itsure.identify import NO_MATCH, TOO_SHORT, identify, read_sequences
-from itsure.reference import Reference, build
+from itsure.reference import Reference, build, read_unite, tenths
+from itsure.search import best_matches
+from itsure.unite import FAMILY, GENUS, SPECIES, is_species_name
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
 UNITE, SEQUENCES = os.path.join(DATA, "reference.fasta.gz"), os.path.join(DATA, "sequences.fasta.gz")
@@ -23,7 +27,7 @@ def quiet(text):
 
 
 def table(path):
-    with open(path, newline="") as fh:
+    with (gzip.open if str(path).endswith(".gz") else open)(path, "rt", newline="") as fh:
         return list(csv.DictReader(fh, delimiter="\t"))
 
 
@@ -34,11 +38,18 @@ def reference(tmp_path_factory):
     return folder
 
 
+@pytest.fixture(scope="session")
+def as_paper(tmp_path_factory):
+    folder = str(tmp_path_factory.mktemp("made") / "as_paper")
+    build(UNITE, folder, as_paper=True, say=quiet)
+    return folder
+
+
 @pytest.mark.parametrize("rank", ["species", "genus", "family"])
 @pytest.mark.parametrize("rate", ["0.05", "0.1", "0.2"])
-def test_same_decisions_as_the_paper(reference, tmp_path, rank, rate):
+def test_same_decisions_as_the_paper(as_paper, tmp_path, rank, rate):
     """tests/data/v031 holds what its-novelty v0.3.1 says about the same sequences."""
-    record = identify(SEQUENCES, reference, str(tmp_path / "x.tsv"), rank=rank, error_rate=float(rate), most=0,
+    record = identify(SEQUENCES, as_paper, str(tmp_path / "x.tsv"), rank=rank, error_rate=float(rate), most=0,
                       say=quiet)
     new = {r["sequence"]: r for r in table(tmp_path / "x.tsv")}
     old = table(os.path.join(DATA, "v031", f"{rank}_{rate}.tsv"))
@@ -57,13 +68,67 @@ def test_same_decisions_as_the_paper(reference, tmp_path, rank, rate):
             assert extra and all(round(float(n["best_identity"]) - s, 1) == record["width"] for s in extra)
 
 
-def test_the_same_input_gives_the_same_reference(reference, tmp_path):
-    again = build(UNITE, str(tmp_path / "again"), say=quiet)
-    assert again["sha256"] == Reference(reference).about["sha256"]
-    assert again["sequences"]["read"] == 924 and again["sequences"]["kept"] == 908
-    assert again["built"]["seeds"] == {"species": 0, "genus": 42, "family": 0, "halves": 0}      # the paper's
-    other = build(UNITE, str(tmp_path / "seed1"), seed=1, say=quiet)
-    assert set(other["built"]["seeds"].values()) == {1} and other["sha256"] != again["sha256"]
+def test_every_taxon_is_really_left_out(reference):
+    """The calibration against a search in which the sequence's own species, genus or just itself is gone."""
+    records, sequence_of = read_unite(UNITE, {})
+    rows = table(os.path.join(reference, "calibration.tsv.gz"))
+    rng = random.Random(1)
+    for rank, column, gone in (("species", SPECIES, None), ("genus", GENUS, SPECIES), ("family", FAMILY, GENUS)):
+        for row in rng.sample([r for r in rows if r["rank"] == rank], 12):
+            me = records[row["id"]]
+            left = [i for i, n in records.items() if i != row["id"] and (gone is None or n[gone] != me[gone])
+                    and (rank != "species" or is_species_name(n[SPECIES]))]
+            found = list(best_matches([sequence_of[row["id"]]], [sequence_of[i] for i in left],
+                                      [records[i][column] for i in left], 1))
+            matches = found[0][1] if found else {}
+            assert tenths(row["best_identity"]) == max(matches.values(), default=0)
+            assert row["taxon"] == me[column] and tenths(row["own_identity"]) == matches.get(me[column], 0)
+
+
+def test_weights_are_the_chances_of_the_paper(reference):
+    records, _ = read_unite(UNITE, {})
+    total = {}
+    for r in table(os.path.join(reference, "calibration.tsv.gz")):
+        me = records[r["id"]]
+        for key in ((r["rank"], me[GENUS]), (r["rank"], me[GENUS], me[SPECIES]), (r["rank"], me[FAMILY])):
+            total[key] = total.get(key, 0) + float(r["weight"])
+    genera = {}
+    for n in records.values():
+        genera.setdefault(n[FAMILY], set()).add(n[GENUS])
+    named = [n for n in records.values() if is_species_name(n[SPECIES])]
+    for genus in {n[GENUS] for n in named}:
+        sizes = {}
+        for n in named:
+            if n[GENUS] == genus:
+                sizes[n[SPECIES]] = sizes.get(n[SPECIES], 0) + 1
+        if len(sizes) > 1:                                # one species: on average, that many sequences
+            assert total["genus", genus] == pytest.approx(sum(sizes.values()) / len(sizes), abs=1e-3)
+            assert total["species", genus] == pytest.approx(1, abs=1e-3)          # one sequence
+    for family, some in genera.items():
+        if len(some) > 1:                                 # one genus
+            size = sum(n[FAMILY] == family for n in records.values())
+            assert total["family", family] == pytest.approx(size / len(some), abs=1e-3)
+        else:
+            assert ("family", family) not in total
+
+
+def test_nothing_is_random(reference, tmp_path):
+    about = Reference(reference).about
+    assert about["sequences"]["read"] == 924 and about["sequences"]["kept"] == 908
+    records = list(read_fasta(UNITE))
+    random.Random(8).shuffle(records)                     # not even the order of the file matters
+    again = build(write(tmp_path / "shuffled.fasta", *records), str(tmp_path / "again"), say=quiet)
+    assert again["sha256"] == about["sha256"]
+    with pytest.raises(Problem, match="only goes with --as-paper"):
+        build(UNITE, str(tmp_path / "x"), seed=1, say=quiet)
+
+
+def test_the_random_choices_of_the_paper(as_paper, tmp_path):
+    about = Reference(as_paper).about
+    assert about["calibration"]["seeds"] == {"species": 0, "genus": 42, "family": 0, "halves": 0}
+    assert build(UNITE, str(tmp_path / "again"), as_paper=True, say=quiet)["sha256"] == about["sha256"]
+    other = build(UNITE, str(tmp_path / "seed1"), as_paper=True, seed=1, say=quiet)
+    assert set(other["calibration"]["seeds"].values()) == {1} and other["sha256"] != about["sha256"]
 
 
 def test_a_changed_reference_is_refused(reference, tmp_path):
@@ -80,6 +145,11 @@ def test_a_changed_reference_is_refused(reference, tmp_path):
         Reference(copy)
     with pytest.raises(Problem, match="not an ITSure reference"):
         Reference(str(tmp_path))
+    old = tmp_path / "old"                                # as ITSure 0.2.0 made them
+    old.mkdir()
+    (old / "itsure.json").write_text('{"format": 1}')
+    with pytest.raises(Problem, match="another version of ITSure. Build it again"):
+        Reference(str(old))
 
 
 def test_nothing_is_replaced_without_asking(reference, tmp_path):

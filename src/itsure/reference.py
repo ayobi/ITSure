@@ -4,7 +4,7 @@ A reference is a folder:
 
   reference.fasta.gz   ITS2 sequences
   taxonomy.tsv.gz      their names, kingdom to species (blank where UNITE gives no real name)
-  calibration.tsv      one row per calibration sequence and rank
+  calibration.tsv.gz   one row per calibration sequence and rank
   itsure.json          where it came from, how it was made, and checksums of the other three
 
 The calibration only holds for the sequences it was made with, so the checksums are checked
@@ -17,19 +17,23 @@ import json
 import os
 import shutil
 import tempfile
+import time
+from collections import Counter, defaultdict
 from datetime import date
 
 from . import Problem, __version__
+from .decide import ABSENCE, BOTH, WIDTH
 from .fasta import read_fasta, sha256, share_uncut
 from .search import best_matches, find_vsearch
 from .unite import (FAMILY, GENUS, HOLD_OUT, PAPER_SEEDS, RANKS, SPECIES, clean_species, is_name,
                     is_species_name, parse_header)
 
-FORMAT = 1
+FORMAT = 2
 UNCUT_LIMIT = 0.20
-FEW = 200           # calibration sequences below which the error rate gets coarse
+FEW = 100           # weight of the calibration sequences below which the error rate gets coarse
 FILES = {"reference.fasta": "reference.fasta.gz", "taxonomy.tsv": "taxonomy.tsv.gz",
-         "calibration.tsv": "calibration.tsv"}
+         "calibration.tsv": "calibration.tsv.gz"}
+CALIBRATED = ("species", "genus", "family")
 
 
 def tenths(text):
@@ -62,10 +66,68 @@ def read_unite(path, counts):
     return kept, sequence_of
 
 
-def calibrate(records, sequence_of, rank, seeds, threads):
-    """Rows (rank, half, id, taxon, best, own): how held-out sequences match the rest.
+# Both kinds of calibration give rows of (rank, use, id, taxon, best, own, weight): how well a
+# sequence matches the rest of the reference, over all taxa and for its own taxon.
 
-    seeds: the random seeds for this rank and for the halves, as in PAPER_SEEDS.
+def calibrate(records, sequence_of, threads):
+    """Hold out every taxon in turn. Rows for all three ranks.
+
+    Every sequence is matched against all the others. For genus rank the matches to its own
+    species are left out, and for family rank those to its own genus, as if they were missing
+    from the reference. For species rank only the sequence itself is left out.
+
+    The paper made a random choice instead: one species of every genus, one genus of every
+    family, one sequence of every genus. The weights are the chances of each sequence in that
+    choice, so on average nothing changes, but there is no luck in it.
+    """
+    ids = sorted(records)
+    label = [(records[i][FAMILY], records[i][GENUS],
+              records[i][SPECIES] if is_species_name(records[i][SPECIES]) else "") for i in ids]
+    genera, species, size = defaultdict(set), defaultdict(set), Counter()
+    for family, genus, name in label:
+        genera[family].add(genus)
+        if name:
+            species[genus].add(name)
+            size[genus, name] += 1
+    several = Counter(genus for (genus, _), n in size.items() if n > 1)     # species with two sequences or more
+
+    sequences = [sequence_of[i] for i in ids]
+    found = [(0,) * 6] * len(ids)
+    for q, matches, _ in best_matches(sequences, sequences, label, threads, not_itself=True):
+        family, genus, name = label[q]
+        s_best = s_own = g_best = g_own = f_best = f_own = 0
+        for (other_family, other_genus, other_name), identity in matches.items():
+            if other_name:
+                s_best = max(s_best, identity)
+                if other_name == name:
+                    s_own = max(s_own, identity)
+            if other_genus != genus:
+                g_best = max(g_best, identity)
+                f_best = max(f_best, identity)
+                if other_family == family:
+                    f_own = max(f_own, identity)
+            elif other_name != name:
+                g_best = max(g_best, identity)
+                g_own = max(g_own, identity)
+        found[q] = s_best, s_own, g_best, g_own, f_best, f_own
+
+    rows = {rank: [] for rank in CALIBRATED}
+    for i, (family, genus, name), best_own in zip(ids, label, found):
+        if name and len(species[genus]) > 1:
+            if size[genus, name] > 1:
+                rows["species"].append(("species", BOTH, i, name) + best_own[:2]
+                                       + (1 / several[genus] / size[genus, name],))
+            rows["genus"].append(("genus", BOTH, i, genus) + best_own[2:4] + (1 / len(species[genus]),))
+        if len(genera[family]) > 1:
+            rows["family"].append(("family", BOTH, i, family) + best_own[4:] + (1 / len(genera[family]),))
+    return rows
+
+
+def calibrate_as_paper(records, sequence_of, rank, seeds, threads):
+    """Hold out one random taxon each, and split those sequences into two random halves.
+
+    The first half serves the absence test and the second the width. seeds: the random seeds for
+    this rank and for the halves, as in PAPER_SEEDS.
     """
     import numpy
 
@@ -83,20 +145,21 @@ def calibrate(records, sequence_of, rank, seeds, threads):
             best_own[q] = max(best.values()), best.get(records[held[q]][column], 0)
     order = numpy.random.default_rng(seeds["halves"]).permutation(len(held))
     first = set(order[:len(held) // 2].tolist())
-    return [(rank, 1 if q in first else 2, i, records[i][column]) + best_own[q]
+    return [(rank, ABSENCE if q in first else WIDTH, i, records[i][column]) + best_own[q] + (1,)
             for q, i in enumerate(held)]
 
 
-def build(fasta, out, name=None, seed=None, threads=1, force=False, say=print):
+def build(fasta, out, name=None, as_paper=False, seed=None, threads=1, force=False, say=print):
     """Make a reference folder from a UNITE FASTA file already cut to ITS2.
 
-    seed: one seed for all random choices. By default they are made with the seeds of the paper.
+    as_paper: calibrate as in the paper, with its random seeds or with seed.
     """
     if os.path.exists(out) and not force:
         raise Problem(f"{out} already exists. Choose another name, or add --force to replace it.")
+    if seed is not None and not as_paper:
+        raise Problem("--seed only goes with --as-paper. Otherwise nothing is random.")
     _, vsearch = find_vsearch()
-    seeds = dict(PAPER_SEEDS) if seed is None else dict.fromkeys(PAPER_SEEDS, seed)
-    counts = {}
+    start, counts = time.time(), {}
     say(f"Reading {fasta}")
     records, sequence_of = read_unite(fasta, counts)
     uncut = share_uncut([sequence_of[i] for i in records])
@@ -107,12 +170,19 @@ def build(fasta, out, name=None, seed=None, threads=1, force=False, say=print):
     if counts["names_cleaned"]:
         say(f"  {counts['names_cleaned']:,} species names had a stray _sp at the end, now removed")
 
-    rows = []
-    for rank in ("species", "genus", "family"):
-        found = calibrate(records, sequence_of, rank, seeds, threads)
-        say(f"  {rank}: {len(found):,} calibration sequences" + (
-            "" if len(found) >= FEW else ", too few for a fine error rate" if found else ", so no decisions at this rank"))
-        rows += found
+    if as_paper:
+        seeds = dict(PAPER_SEEDS) if seed is None else dict.fromkeys(PAPER_SEEDS, seed)
+        method = {"method": "as in the paper", "seeds": seeds}
+        found = {rank: calibrate_as_paper(records, sequence_of, rank, seeds, threads) for rank in CALIBRATED}
+    else:
+        method = {"method": "every taxon held out in turn"}
+        say(f"Matching all of them against each other, with {threads} threads. This is the slow part.")
+        found = calibrate(records, sequence_of, threads)
+    for rank in CALIBRATED:
+        weight = sum(row[-1] for row in found[rank]) / (2 if as_paper else 1)         # for each of the two limits
+        say(f"  {rank}: {len(found[rank]):,} calibration sequences" + (
+            "" if weight >= FEW else ", too few for a fine error rate" if found[rank] else ", so no decisions at this rank"))
+    rows = [row for rank in CALIBRATED for row in found[rank]]
     if not rows:
         raise Problem("there is nothing to calibrate with: no genus here has two species, and no\n"
                       "family has two genera.")
@@ -124,18 +194,19 @@ def build(fasta, out, name=None, seed=None, threads=1, force=False, say=print):
         "reference.fasta": "".join(f">{i}\n{sequence_of[i]}\n" for i in ids),
         "taxonomy.tsv": "\t".join(("id",) + RANKS) + "\n"
                         + "".join("\t".join([i] + named(records[i])) + "\n" for i in ids),
-        "calibration.tsv": "rank\thalf\tid\ttaxon\tbest_identity\town_identity\n"
-                           + "".join(f"{r}\t{h}\t{i}\t{t}\t{percent(b)}\t{percent(o)}\n"
-                                     for r, h, i, t, b, o in rows),
+        "calibration.tsv": "rank\tuse\tid\ttaxon\tbest_identity\town_identity\tweight\n"
+                           + "".join(f"{r}\t{u}\t{i}\t{t}\t{percent(b)}\t{percent(o)}\t{w:.6g}\n"
+                                     for r, u, i, t, b, o, w in rows),
     }
     about = {
         "format": FORMAT,
         "name": name or os.path.basename(os.path.normpath(out)),
         "built": {"with": f"ITSure {__version__}", "vsearch": vsearch, "on": date.today().isoformat(),
-                  "seeds": seeds},
+                  "minutes": round((time.time() - start) / 60, 1), "threads": threads},
+        "calibration": method,
         "source": {"file": os.path.basename(fasta), "sha256": sha256(fasta)},
         "sequences": counts,
-        "calibration_sequences": {r: sum(x[0] == r for x in rows) for r in ("species", "genus", "family")},
+        "calibration_sequences": {rank: len(found[rank]) for rank in CALIBRATED},
         "sha256": {k: hashlib.sha256(v.encode()).hexdigest() for k, v in text.items()},
     }
     parent = os.path.dirname(os.path.abspath(out))
@@ -169,6 +240,8 @@ class Reference:
         try:
             with open(os.path.join(folder, "itsure.json")) as fh:
                 self.about = json.load(fh)
+            if self.about.get("format") != FORMAT:
+                raise Problem(f"{folder} was made with another version of ITSure. Build it again.")
             text = {}
             for key, filename in FILES.items():
                 with open(os.path.join(folder, filename), "rb") as fh:
@@ -179,8 +252,6 @@ class Reference:
                           "Make one with: itsure build")
         except (ValueError, EOFError, OSError) as e:
             raise Problem(f"the reference in {folder} cannot be read: {e}")
-        if self.about.get("format") != FORMAT:
-            raise Problem(f"{folder} was made for another version of ITSure. Build it again.")
         for key, data in text.items():
             if hashlib.sha256(data).hexdigest() != self.about["sha256"][key]:
                 raise Problem(f"{FILES[key]} in {folder} has changed since the reference was built, so its\n"
@@ -198,9 +269,9 @@ class Reference:
         return [n[column] for n in self._names]
 
     def calibration(self, rank):
-        """(half, best, own) for each calibration sequence at this rank."""
-        rows = [(int(half), tenths(best), tenths(own))
-                for r, half, _, _, best, own in self._calibration if r == rank]
+        """(use, best, own, weight) for each calibration sequence at this rank."""
+        rows = [(use, tenths(best), tenths(own), float(weight))
+                for r, use, _, _, best, own, weight in self._calibration if r == rank]
         if not rows:
             raise Problem(f"this reference has no calibration sequences at {rank} rank.")
         return rows

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- **Nothing is random any more.** ITSure now holds out every species in turn, instead of one random
+  species of every genus and two random halves. The same UNITE file always gives the same decisions. In a
+  test on sequences that UNITE added later, this kept the error rate (see `evaluation/`).
+- **`itsure build --as-paper`** calibrates as in the paper and gives its results. `--seed` now only goes
+  with it.
+- **References made with 0.2.0 have to be built again.** The calibration file now has weights, and is
+  compressed.
+- **The ageing test** covers species and family rank too, and compares ITSure with SINTAX.
+
 ## 0.2.0
 
 First public version. It packages the three-outcome identification of its-novelty v0.3.1, the code of

@@ -31,13 +31,13 @@ def default_threads():
         return os.cpu_count() or 1
 
 
-def best_matches(queries, references, taxa, threads):
+def best_matches(queries, references, taxa, threads, not_itself=False):
     """For each query, its best identity to every taxon it matches at 50% or more.
 
     queries and references are lists of sequences; taxa gives the taxon of each reference,
     with "" for references to ignore. Yields (query number, {taxon: identity}, number of the
     closest reference), with identities in tenths of a percent. Queries that match nothing are
-    not reported.
+    not reported. With not_itself, both lists are the same and no sequence matches itself.
 
     vsearch looks at every reference (no limit on hits), because stopping early misses taxa
     and makes the lists of candidates too short. Its identity ignores unaligned ends, so
@@ -56,7 +56,7 @@ def best_matches(queries, references, taxa, threads):
                  "--maxaccepts", "0", "--maxrejects", "0", "--threads", str(threads), "--quiet",
                  "--userfields", FIELDS, "--userout", "-"], stdout=subprocess.PIPE, stderr=log)
             try:
-                yield from _by_query(run.stdout, taxa)
+                yield from _by_query(run.stdout, taxa, not_itself)
                 failed = run.wait() != 0
             finally:
                 run.stdout.close()
@@ -68,7 +68,7 @@ def best_matches(queries, references, taxa, threads):
                 raise Problem("vsearch stopped with an error:\n" + log.read().strip()[-1000:])
 
 
-def _by_query(lines, taxa):
+def _by_query(lines, taxa, not_itself=False):
     current, best, top, closest = None, {}, -1, None
     seen = set()
     for line in lines:
@@ -80,6 +80,8 @@ def _by_query(lines, taxa):
                 raise RuntimeError("vsearch did not keep the matches of one sequence together")
             seen.add(query)
             current, best, top, closest = query, {}, -1, None
+        if not_itself and query == target:
+            continue
         number = int(target)
         taxon = taxa[number]
         score = int(identity.replace(b".", b""))          # 97.3 -> 973

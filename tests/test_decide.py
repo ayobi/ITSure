@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from itsure.decide import Limits, p_value, shared_name, upper_limit
+from itsure.decide import ABSENCE, BOTH, WIDTH, Limits, Ranking, shared_name, upper_limit
 
 
 def test_p_value_counts_sequences_that_match_no_better():
@@ -10,17 +10,29 @@ def test_p_value_counts_sequences_that_match_no_better():
     for _ in range(50):
         known = [rng.randrange(500, 1001) for _ in range(rng.randrange(1, 60))]
         best = rng.randrange(480, 1001)
-        assert p_value(sorted(known), best) == (1 + sum(k <= best for k in known)) / (len(known) + 1)
+        assert Ranking((k, 1) for k in known).p_value(best) == (1 + sum(k <= best for k in known)) / (len(known) + 1)
 
 
 def test_upper_limit():
-    assert upper_limit(list(range(1, 100)), 0.05) == 95
-    assert upper_limit([3, 1, 2], 0.05) is None            # three values cannot support 5%
+    assert upper_limit([(v, 1) for v in range(1, 100)], 0.05) == 95
+    assert upper_limit([(3, 1), (1, 1), (2, 1)], 0.05) is None            # three values cannot support 5%
     assert upper_limit([], 0.05) is None
 
 
+def test_a_weight_counts_like_that_many_sequences():
+    rng = random.Random(3)
+    for _ in range(30):
+        some = [(rng.choice((ABSENCE, WIDTH, BOTH)), best := rng.randrange(600, 1001), rng.choice((0, rng.randrange(500, best + 1))),
+                 rng.randrange(1, 4)) for _ in range(rng.randrange(5, 200))]
+        repeated = [(use, best, own, 1) for use, best, own, weight in some for _ in range(weight)]
+        for rate in (0.05, 0.1, 0.3):
+            a, b = Limits(some, rate), Limits(repeated, rate)
+            assert (a.absent_to, a.width, a.too_few) == (b.absent_to, b.width, b.too_few)
+            assert a.absence_p(800) == b.absence_p(800)
+
+
 def limits(width, absent_to=None):
-    x = Limits([(1, 900, 900), (2, 900, 900)], 0.1)
+    x = Limits([(BOTH, 900, 900, 1)], 0.1)
     x.width, x.absent_to = width, absent_to
     return x
 
@@ -62,8 +74,9 @@ def test_blank_names_are_passed_over():
     assert shared_name([a, b])[:2] == ("order", "Hypocreales")
 
 
+@pytest.mark.parametrize("in_halves", [False, True])
 @pytest.mark.parametrize("rate", [0.05, 0.10, 0.20])
-def test_the_error_rate_holds(rate):
+def test_the_error_rate_holds(rate, in_halves):
     """Sequences whose taxon is in the reference get a wrong decision, or a wrong shared name,
     no more often than the error rate. 300 rounds of made-up identities."""
     rng = random.Random(5)
@@ -81,7 +94,7 @@ def test_the_error_rate_holds(rate):
         rows = []
         for k in range(200):
             own, m = sequence()
-            rows.append((1 + k % 2, max(m.values(), default=0), m.get(own, 0)))
+            rows.append(((ABSENCE, WIDTH)[k % 2] if in_halves else BOTH, max(m.values(), default=0), m.get(own, 0), 1))
         x = Limits(rows, rate)
         for _ in range(20):
             own, m = sequence()

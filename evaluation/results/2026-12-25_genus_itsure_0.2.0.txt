@@ -1,0 +1,72 @@
+AGEING TEST, genus rank. ITSure 0.2.0, vsearch 2.33.0
+Reference: unite.ITS2.fasta, 67,010 sequences, 4,825 genera
+  3,239 of them have another genus name in general.ITS2.fasta
+Test: 10,699 sequences with a genus name in general.ITS2.fasta that are not in the reference
+  771 were in the old release, but without a usable name
+  genus in the reference: 10,264 (new species: 2,574; no species name: 5,219; species in the reference: 2,471)
+  genus missing from it:  435, of 280 genera
+
+1. GENUS IN THE REFERENCE. Wrong decisions, with a 95% interval from drawing whole genera
+error rate asked for                            5%                   10%                   20%
+ all 10,264
+  paper                           1.7% (1.3%-2.2%)      4.1% (3.4%-4.9%)     9.9% (8.6%-11.3%)
+  every                           2.2% (1.7%-2.8%)      5.1% (4.1%-6.1%)   12.0% (10.5%-13.5%)
+  named                           1.5% (1.1%-1.9%)      3.7% (3.0%-4.4%)     9.1% (7.9%-10.5%)
+  paper, 10 other seeds               1.2% to 1.8%          3.4% to 4.1%         8.0% to 10.0%
+  paper, names as released                    1.4%                  3.8%                  8.9%
+ 2,574, new species
+  paper                           2.7% (1.9%-3.5%)      6.7% (5.1%-8.5%)   15.2% (12.7%-17.9%)
+  every                           3.5% (2.5%-4.8%)     8.2% (6.3%-10.5%)   17.4% (14.8%-20.2%)
+ 2,471, species in the reference
+  paper                           1.2% (0.4%-2.4%)      2.0% (1.0%-3.5%)      3.7% (2.5%-5.3%)
+  every                           1.3% (0.4%-2.7%)      2.2% (1.1%-3.7%)      4.3% (2.9%-6.1%)
+ 5,219, no species name
+  paper                           1.5% (1.1%-2.0%)      3.8% (2.9%-4.8%)    10.3% (8.7%-12.1%)
+  every                           2.0% (1.5%-2.6%)      4.8% (3.8%-6.1%)   12.9% (11.1%-15.0%)
+ every one of the 1,780 genera counted once
+  paper                                       3.5%                  6.8%                 13.7%
+  every                                       3.9%                  7.6%                 15.6%
+
+2. WHAT HAPPENED TO THEM
+                right genus  wrong genus  list with it  list without   absent   absent to  width
+  paper     5%        16.1%         0.2%         82.2%          0.7%     0.9%        63.0   22.0
+  paper    10%        34.9%         0.9%         61.0%          1.1%     2.2%        69.8   13.3
+  paper    20%        58.0%         2.6%         32.1%          1.8%     5.5%        76.5    5.8
+  every     5%        16.0%         0.2%         81.8%          0.6%     1.4%        66.4   22.1
+  every    10%        34.8%         0.9%         60.1%          1.0%     3.2%        72.3   13.3
+  every    20%        58.9%         2.7%         29.2%          1.8%     7.5%        79.1    5.4
+  named     5%        13.9%         0.1%         84.6%          0.5%     0.8%        62.6   23.6
+  named    10%        30.8%         0.7%         65.5%          1.0%     2.0%        69.2   14.9
+  named    20%        55.0%         2.3%         35.9%          1.7%     5.1%        75.8    6.6
+
+3. GENUS MISSING FROM THE REFERENCE (nothing is promised here)
+                     absent   unresolved   wrong genus
+  paper     5%        13.6%        84.6%          1.8%
+  paper    10%        22.8%        70.3%          6.9%
+  paper    20%        33.3%        46.7%         20.0%
+  every     5%        17.9%        80.2%          1.8%
+  every    10%        26.4%        66.7%          6.9%
+  every    20%        39.3%        39.3%         21.4%
+
+4. NAMES SHARED BY ALL CANDIDATES, for unresolved sequences ('every', 10%)
+                    genus in the reference               genus missing
+                       given         right         given         right
+  family               2,298         99.8%            41         70.7%
+  order                1,973         99.9%            51         98.0%
+  class                1,116         99.8%            50         96.0%
+  phylum                 821        100.0%           144        100.0%
+
+5. AGAINST A FIXED CUTOFF: the genus of the best match, if it is close enough
+                  genus in the reference   genus missing   wrong among all
+                      right        wrong    named anyway genus names given
+  best >= 97%       30.3%         2.0%            5.7%              6.9%
+  best >= 95%       45.9%         3.8%            9.4%              8.3%
+  best >= 90%       66.1%         7.4%           24.6%             11.4%
+  paper     5%       16.1%         0.2%            1.8%              1.7%
+  paper    10%       34.9%         0.9%            6.9%              3.2%
+  paper    20%       58.0%         2.6%           20.0%              5.6%
+  every     5%       16.0%         0.2%            1.8%              1.7%
+  every    10%       34.8%         0.9%            6.9%              3.2%
+  every    20%       58.9%         2.7%           21.4%              5.8%
+
+Calibration sequences: every 35,454, paper 3,217. Time: 4 min

@@ -103,7 +103,7 @@ def identify(fasta, folder, out, rank="genus", error_rate=0.10, most=10, threads
         "reference": {"name": reference.name, "sequences": len(reference.ids), "taxa": len(lineages),
                       **{x: reference.about[x] for x in ("built", "source", "sha256")}},
         "rank": rank, "error_rate": error_rate,
-        "calibration_sequences": reference.about["calibration_sequences"][rank],
+        "calibration": {**reference.about["calibration"], "sequences": reference.about["calibration_sequences"][rank]},
         "absent_at_or_below": None if limits.absent_to is None else limits.absent_to / 10,
         "width": None if limits.width is None else limits.width / 10,
         "outcomes": {o: outcomes[o] for o in OUTCOMES + ("skipped",)},
