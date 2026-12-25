@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- **More sequences get a genus, at the same error rate.** The list of candidates now has two limits. A
+  genus has to be close to the best match in points, as before, and it must not be too many times as far
+  from the sequence. With the first limit alone, the list was as wide for a 99% match as for an 80% match,
+  and many close matches stayed unresolved. `evaluation/` has the reasons and the test.
+- **`--as-paper` references keep the single limit of the paper** and give its results.
+- **References made with 0.3.0 still work.** They do not have to be built again.
+- **The run record** has `points_behind` and `times_as_far` instead of `width`.
+
 ## 0.3.0
 
 - **Nothing is random any more.** ITSure now holds out every species in turn, instead of one random

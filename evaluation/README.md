@@ -13,21 +13,26 @@ a mistake.
 python3 evaluation/ageing.py unite_10.0.ITS2.fasta unite_10.2.ITS2.fasta -o ageing --threads 32
 ```
 
-It prints a summary and writes it to `ageing/summary.txt`. `ageing/test.tsv` has one row per test
-sequence and rank, and `ageing/calibration.tsv` one per calibration sequence and rank.
+It prints a summary and writes it to `ageing/summary.txt`. The folder also gets three tables: `test.tsv`
+with one row per test sequence and rank, `calibration.tsv` with one per calibration sequence and rank,
+and `names.tsv` with the number of right and wrong names that every method gives at every setting.
 
-Two calibrations are compared. `as paper` holds out one random species of every genus and splits those
-sequences into two random halves. `every` holds out every species in turn, so nothing is random.
+The test has been run twice, and a third run is planned. What had to come out was written down before
+each of them. The script has changed along the way. To repeat a run, use the version named there.
 
 ## First run: genus rank
 
 25 December 2026, with ITSure 0.2.0. The full output is in
 [results](results/2026-12-25_genus_itsure_0.2.0.txt).
 
+It compared two calibrations. The one of the paper holds out one random species of every genus and
+splits those sequences into two random halves (`paper` in the output). The other one holds out every
+species in turn, so nothing is random (`every`).
+
 **Decided before the run**
 
 1. **Main result:** the share of wrong decisions among test sequences whose genus is in the reference,
-   at error rates of 5%, 10% and 20%, with the calibration ITSure 0.2.0 uses (`paper` in the output).
+   at error rates of 5%, 10% and 20%, with the calibration ITSure 0.2.0 uses (`paper`).
    Wrong means declared absent, given another genus, or given a list without the right one.
 2. **The error rate holds** if that share is no higher than the rate asked for, at all three rates.
 3. **The harder case** is the same share for species that the reference does not hold. The calibration
@@ -62,7 +67,10 @@ cleaner test.
 
 ## Second run: species, genus and family rank
 
-**Decided before the run**, on 25 December 2026, after the first run at genus rank
+25 December 2026, with ITSure 0.3.0. The full output is in
+[results](results/2026-12-25_all_ranks_itsure_0.3.0.txt).
+
+**Decided before the run**
 
 1. `every` is now the calibration of ITSure at all three ranks. At species and family rank, UNITE has not
    tested it yet.
@@ -71,3 +79,62 @@ cleaner test.
 3. If it misses that at a rank, we say so here, and that rank goes back to the calibration of the paper
    if that one does hold.
 4. SINTAX and the fixed cutoffs are there for comparison. They decide nothing.
+
+**What we found**
+
+| wrong decisions at an error rate of | 5% | 10% | 20% |
+|---|---|---|---|
+| species rank: 2,471 sequences whose species is in the reference | | | |
+| - every species in turn | 4.5% | 9.3% | 16.6% |
+| - calibration of the paper | 6.4% | 10.1% | 17.4% |
+| genus rank: 10,264 sequences | | | |
+| - every species in turn | 2.2% | 5.1% | 12.0% |
+| - calibration of the paper | 1.7% | 4.1% | 9.9% |
+| family rank: 10,635 sequences | | | |
+| - every genus in turn | 0.4% | 0.9% | 2.0% |
+| - calibration of the paper | 0.5% | 1.0% | 2.7% |
+
+- **The error rate held at all three ranks**, so this calibration stays.
+- **The paper's calibration went over it at species rank**, at 5% and slightly at 10%. That is in the
+  range of its random choices: ten others gave 3.8% to 6.5% and 8.5% to 10.5%.
+- **SINTAX named more genera at the same share of wrong names.** At a support of 0.95 it gave the right
+  genus to 70% of the sequences whose genus is in the reference, and 5.5% of all the genus names it gave
+  were wrong. ITSure at an error rate of 20% gave 59%, with 5.8% wrong. SINTAX was ahead at family rank
+  too: 85% with 1.4% wrong, against 74% with 1.3% for ITSure at 30%. At species rank the two were about
+  equal.
+
+**What we changed**
+
+The last point has a simple cause. ITSure 0.3.0 kept every genus on the list that was within a set number
+of points of the best match: 13 points at an error rate of 10%. That number was the same for a close match
+as for a distant one. A sequence that matched one genus at 99% and the next at 90% stayed unresolved.
+
+ITSure 0.4.0 has a second limit: how many times as far from the sequence a genus is as the best match. In
+that example, the second genus is 7 times as far (10% away against 1%, with half a percent added to both).
+A genus that is past either limit is off the list. The two limits are set together on the calibration
+sequences, so that the right genus is still off the list no more often than the error rate allows.
+
+We worked this out on 11,000 ITS2 sequences of CBS strains, not on UNITE. With part of them as the
+reference and 4,645 others as the test, ITSure at 10% gave the right genus to 17.3% of the sequences
+instead of 6.1%. Wrong decisions were 4.3% instead of 4.2%. These sequences are much harder than those of
+UNITE 10.2: 39% of them are from genera that the reference does not hold.
+
+It has a price. The error rate that close matches now use up has to be saved somewhere else, so sequences
+that are far from everything in the reference keep a longer list, and the name their candidates share is
+more often a high one. Of the 4,605 soil sequences of the paper, matched against the same CBS reference,
+161 got a family name instead of 196, and 80 a genus instead of 53.
+
+## Third run: two limits for the list
+
+**Decided before the run**, on 25 December 2026
+
+1. **The error rate holds** at a rank if the share of wrong decisions among test sequences whose species,
+   genus or family is in the reference is no higher than the rate asked for, at 5%, 10% and 20%.
+2. **The second limit stays** if the error rate holds at all three ranks and if, at genus rank, ITSure
+   gives more right names with it than without it at the same share of wrong names (part 6 of the output,
+   in the line of SINTAX 0.95). If not, ITSure goes back to one limit.
+3. **The rest is description:** the names shared by all candidates (part 4), the soil sequences, SINTAX and
+   the fixed cutoffs. We report them whatever comes out.
+
+This will be the third look at the same test sequences. The second limit was not tuned on them, but the
+second run is the reason that it exists.

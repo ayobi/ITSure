@@ -12,10 +12,10 @@ Taxa get renamed between releases. So that a new name does not count as a mistak
 given the names of the new release. One line of the results shows the same sequences with the names
 as they were released, where every renamed taxon counts as wrong.
 
-Two calibrations are compared:
-  every       every taxon is held out in turn. This is what itsure build does.
-  as paper    one random taxon each and two random halves, with the seeds of the paper
-              (itsure build --as-paper). Ten other seeds show how much the random choice matters.
+Two ways to draw the list of candidates are compared:
+  ITSure      a limit on how many points a candidate is behind the best match, and one on how many
+              times as far from the sequence it is
+  one limit   only the first one, as in the paper and in ITSure 0.3.0
 
 Two common ways to name sequences are run on the same data: the name of the best match if it is
 close enough, and SINTAX in vsearch if its bootstrap support is high enough.
@@ -36,17 +36,20 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 from itsure import Problem, __version__                                                   # noqa: E402
 from itsure.decide import Limits, shared_name                                             # noqa: E402
-from itsure.reference import CALIBRATED, calibrate, calibrate_as_paper, read_unite        # noqa: E402
+from itsure.reference import CALIBRATED, calibrate, read_unite                            # noqa: E402
 from itsure.search import SHORTEST, best_matches, default_threads, find_vsearch           # noqa: E402
-from itsure.unite import GENUS, LETTERS, PAPER_SEEDS, RANKS, SPECIES, is_name, is_species_name  # noqa: E402
+from itsure.unite import GENUS, LETTERS, RANKS, SPECIES, is_name, is_species_name         # noqa: E402
 
 COLUMN = {rank: RANKS.index(rank) for rank in CALIBRATED}
 PLURAL = {"species": "species", "genus": "genera", "family": "families"}
 BELOW = {"genus": "species", "family": "genus"}
 RATES = (0.05, 0.10, 0.20)
 MORE_RATES = (0.01, 0.02, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50)
+FINE_RATES = tuple(k / 100 for k in range(1, 51))
+LISTS = ("ITSure", "one limit")
+OLD_NAMES = "names as released"
 CUTOFFS = {"species": (1000, 990, 980, 970), "genus": (970, 950, 930, 900), "family": (900, 870, 850, 800)}
-SUPPORT = (0.95, 0.80, 0.50)
+SUPPORT = (1.00, 0.95, 0.80, 0.50)
 WRONG = ("other", "missed", "absent")
 
 
@@ -157,7 +160,6 @@ def main():
     p.add_argument("old", help="the older release, cut to ITS2")
     p.add_argument("new", help="the newer release, cut to ITS2")
     p.add_argument("-o", "--output", required=True, metavar="FOLDER")
-    p.add_argument("--seeds", type=int, default=10, help="how many other seeds to try (default: 10)")
     p.add_argument("--threads", type=int, default=default_threads())
     a = p.parse_args()
     os.makedirs(a.output, exist_ok=True)
@@ -179,23 +181,18 @@ def main():
         raise Problem("the new release holds no named sequence that the old one lacks.")
 
     # calibration
-    limits = {rank: {} for rank in CALIBRATED}
-    as_limits = lambda rows, rate: Limits([(use, best, own, weight) for _, use, _, _, best, own, weight in rows], rate)
-    tell("calibration as in the paper, and with other seeds")
-    size = {}
-    for rank in CALIBRATED:
-        for name, seeds in [("as paper", PAPER_SEEDS)] + [(f"seed {k}", dict.fromkeys(PAPER_SEEDS, k)) for k in range(a.seeds)]:
-            rows = calibrate_as_paper(now, old_sequence, rank, seeds, a.threads)
-            size[rank, name] = len(rows)
-            limits[rank].update({(name, r): as_limits(rows, r) for r in RATES})
-    tell("calibration with every taxon in turn (the longest step)")
+    limits, fine = {rank: {} for rank in CALIBRATED}, {}
+    as_limits = lambda rows, rate, name: Limits([(use, best, own, weight) for _, use, _, _, best, own, weight in rows], rate,
+                                                as_paper=name == "one limit")
+    tell("calibration (the longest step)")
     every = calibrate(now, old_sequence, a.threads)
     tell("the same with the names as released")
     released = calibrate(old, old_sequence, a.threads)
     for rank in CALIBRATED:
-        size[rank, "every"] = len(every[rank])
-        limits[rank].update({("every", r): as_limits(every[rank], r) for r in MORE_RATES})
-        limits[rank].update({("names as released", r): as_limits(released[rank], r) for r in RATES})
+        fine[rank] = {(name, r): as_limits(every[rank], r, name) for name in LISTS for r in FINE_RATES}
+        limits[rank].update({("ITSure", r): fine[rank]["ITSure", r] for r in MORE_RATES})
+        limits[rank].update({("one limit", r): fine[rank]["one limit", r] for r in RATES})
+        limits[rank].update({(OLD_NAMES, r): as_limits(released[rank], r, OLD_NAMES) for r in RATES})
     with open(os.path.join(a.output, "calibration.tsv"), "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
         w.writerow(("rank", "id", "taxon", "best", "own", "weight"))
@@ -223,12 +220,12 @@ def main():
             order = sorted(by[k].values(), reverse=True)[:2] + [0, 0]
             near = [{t: v for t, v in x.items() if v >= max(x.values()) - reach[rank]} if x else x for x in (by[k], by[k + len(CALIBRATED)])]
             for (name, rate), x in limits[rank].items():
-                what, candidates = judge(x, near[name == "names as released"], truth if known else None)
+                what, candidates = judge(x, near[name == OLD_NAMES], truth if known else None)
                 happened[name, rate] = what
-                if name == "every" and what in ("listed", "missed") and candidates:
+                if name in LISTS and rate == 0.10 and what in ("listed", "missed") and candidates:
                     at, common, _ = shared_name(above[rank][c] for c in candidates)
                     if common and at != "kingdom":
-                        shared[rate] = at, new[test[q]][RANKS.index(at)] == common
+                        shared[name] = at, new[test[q]][RANKS.index(at)] == common
             top = taxon(now[ids[closest]], rank) if closest is not None else ""
             results[rank][q] = dict(truth=truth, known=known, best=order[0], second=order[1], own=by[k].get(truth, 0),
                                     top=top, top_best=order[0], happened=happened, shared=shared)
@@ -248,29 +245,34 @@ def main():
     say(f"Reference: {os.path.basename(a.old)}, {len(old):,} sequences")
     say(f"Test: {len(test):,} sequences that are named in {os.path.basename(a.new)} and not in the reference")
     say(f"  {sum(i in old_sequence for i in test):,} of them were in the old release, but without a usable name")
+    curves = []
     for rank in CALIBRATED:
-        report(rank, results[rank], limits[rank], size, new, now, old, test, guess, a.seeds, say)
+        report(rank, results[rank], limits[rank], fine[rank], len(every[rank]), new, now, old, test, guess, curves, say)
     say()
     say(f"Time: {(time.time() - start) / 60:.0f} min with {a.threads} threads")
 
     with open(os.path.join(a.output, "test.tsv"), "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        shown = [(n, r) for n in ("every", "as paper") for r in RATES]
+        shown = [(n, r) for n in LISTS for r in RATES]
         w.writerow(["rank", "id", "in_old_release", "lineage", "truth", "in_reference", "best", "second", "own", "closest", "sintax",
-                    "support"] + [f"{n.replace(' ', '_')}_{percent(r)}" for n, r in shown])
+                    "support"] + [f"{n.replace(' ', '_')}_{percent(r)}".lower() for n, r in shown])
         for rank in CALIBRATED:
             for q, i in enumerate(test):
                 r = results[rank][q]
                 if r:
                     w.writerow([rank, i, int(i in old_sequence), ";".join(new[i]), r["truth"], int(r["known"]), r["best"], r["second"],
                                 r["own"], r["top"], *guess.get(q, {}).get(rank, ("", 0))] + [r["happened"][x] for x in shown])
+    with open(os.path.join(a.output, "names.tsv"), "w", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(("rank", "method", "setting", "right", "wrong", "missing_named_anyway", "in_reference", "missing"))
+        w.writerows(curves)
     with open(os.path.join(a.output, "summary.txt"), "w") as fh:
         fh.write("\n".join(lines) + "\n")
-    print(f"\nTables: {a.output}/test.tsv and {a.output}/calibration.tsv", file=sys.stderr)
+    print(f"\nTables: test.tsv, calibration.tsv and names.tsv in {a.output}", file=sys.stderr)
 
 
-def report(rank, results, limits, size, new, now, old, test, guess, seeds, say):
-    """The results at one rank."""
+def report(rank, results, limits, fine, calibration, new, now, old, test, guess, curves, say):
+    """The results at one rank. Adds to curves how many names every method gives at every setting."""
     many, c = PLURAL[rank], COLUMN[rank]
     some = [q for q, r in enumerate(results) if r]
     yes, no = [q for q in some if results[q]["known"]], [q for q in some if not results[q]["known"]]
@@ -295,76 +297,94 @@ def report(rank, results, limits, size, new, now, old, test, guess, seeds, say):
         say(f"  {name:26}" + "".join(f"{x:>22}" for x in cells))
 
     say(f" all {len(yes):,}")
-    for name in ("every", "as paper"):
+    for name in LISTS + (OLD_NAMES,):
         wrong_line(name, yes)
-    if seeds:
-        spread = [[len(happened(yes, f"seed {k}", r, *WRONG)) / len(yes) for k in range(seeds)] for r in RATES]
-        say(f"  {f'as paper, {seeds} other seeds':26}" + "".join(f"{f'{min(x):.1%} to {max(x):.1%}':>22}" for x in spread))
-    wrong_line("names as released", yes)
     if rank in BELOW:
         below = BELOW[rank]
         there = {taxon(n, below) for n in now.values()} - {""}
-        kinds = {f"{below} not in the reference": lambda t: t and t not in there, f"{below} in the reference": lambda t: t in there,
-                 f"no {below} name": lambda t: not t}
+        kinds = {f"their {below} not in the reference": lambda t: t and t not in there,
+                 f"their {below} in the reference": lambda t: t in there, f"no {below} name": lambda t: not t}
         for kind, fits in kinds.items():
             group = [q for q in yes if fits(taxon(new[test[q]], below))]
             if group:
-                say(f" {len(group):,} with their {kind}" if below in kind[:len(below)] else f" {len(group):,} with {kind}")
-                for name in ("every", "as paper"):
+                say(f" {len(group):,} with {kind}")
+                for name in LISTS:
                     wrong_line(name, group)
     per = defaultdict(list)
     for q in yes:
         per[truth(q)].append(q)
     say(f" each of the {len(per):,} {many} counted once")
-    for name in ("every", "as paper"):
+    for name in LISTS:
         say(f"  {name:26}" + "".join(f"{sum(len(happened(x, name, r, *WRONG)) / len(x) for x in per.values()) / len(per):>22.1%}" for r in RATES))
 
     say("\n2. WHAT HAPPENED TO THEM")
-    say(f"{'':17}{f'right {rank}':>14}{f'wrong {rank}':>14}{'list with it':>14}{'list without':>14}{'absent':>9}   absent to  width")
-    for name in ("every", "as paper"):
+    say(f"{'':17}{f'right {rank}':>14}{f'wrong {rank}':>14}{'list with it':>14}{'list without':>14}{'absent':>9}   absent to  points  times")
+    for name in LISTS:
         for r in RATES:
             x = limits[name, r]
             say(f"  {name:10}{percent(r):>5}" + "".join(f"{share(happened(yes, name, r, what), yes):>{n}}" for what, n in
                 (("right", 14), ("other", 14), ("listed", 14), ("missed", 14), ("absent", 9)))
-                + f"{tenths(x.absent_to):>12}{tenths(x.width):>7}")
+                + f"{tenths(x.absent_to):>12}{tenths(x.width):>8}" + (f"{x.times:>7.1f}" if x.times else f"{'-':>7}"))
 
     if no:
         say(f"\n3. {rank.upper()} MISSING FROM THE REFERENCE (nothing is promised here)")
         say(f"{'':17}{'absent':>14}{'unresolved':>14}{f'wrong {rank}':>14}")
-        for name in ("every", "as paper"):
+        for name in LISTS:
             for r in RATES:
                 say(f"  {name:10}{percent(r):>5}" + "".join(f"{share(happened(no, name, r, what), no):>14}" for what in ("absent", "listed", "other")))
 
-    say("\n4. NAMES SHARED BY ALL CANDIDATES, for unresolved sequences ('every', 10%)")
-    say(f"{'':14}{f'{rank} in the reference':>28}{f'{rank} missing':>28}")
-    say(f"{'':14}{'given':>14}{'right':>14}{'given':>14}{'right':>14}")
+    say("\n4. NAMES SHARED BY ALL CANDIDATES at 10%: how many unresolved sequences got one, and how many of those names are right")
+    say(f"{'':14}{f'{rank} in the reference':>40}{f'{rank} missing':>40}")
+    say(f"{'':14}" + "".join(f"{name:>20}" for name in LISTS) * 2)
     for at in RANKS[c - 1:0:-1]:
         cells = []
         for group in (yes, no):
-            given = [results[q]["shared"][0.10][1] for q in group if results[q]["shared"].get(0.10, ("",))[0] == at]
-            cells += [f"{len(given):,}", share([1 for ok in given if ok], given)]
-        say(f"  {at:12}" + "".join(f"{x:>14}" for x in cells))
+            for name in LISTS:
+                given = [results[q]["shared"][name][1] for q in group if results[q]["shared"].get(name, ("",))[0] == at]
+                cells.append(f"{len(given):,}" + (f" ({share([1 for ok in given if ok], given)})" if given else ""))
+        say(f"  {at:12}" + "".join(f"{x:>20}" for x in cells))
 
+    # names given, by every method at every setting
+    name_of = {q: guess.get(q, {}).get(rank, ("", 0)) for q in some}
+    lines = {name: [] for name in LISTS + ("best match", "SINTAX")}
+
+    def count(method, setting, one, ok):
+        """one: does this sequence get a name? ok: is it the right one?"""
+        named = [q for q in some if one(q)]
+        right = sum(ok(q) for q in named if results[q]["known"])
+        known = sum(results[q]["known"] for q in named)
+        lines[method].append((setting, right, known - right, len(named) - known))
+        curves.append((rank, method, f"{setting:g}") + lines[method][-1][1:] + (len(yes), len(no)))
+
+    pairs = {q: (results[q]["best"], results[q]["second"]) for q in some}
+    for name in LISTS:
+        for r in FINE_RATES:
+            x = fine[name, r]
+            one = {pair: x.decide({1: pair[0], 2: pair[1]} if pair[0] else {})[0] == "identified" for pair in set(pairs.values())}
+            count(name, r, lambda q: one[pairs[q]], lambda q: results[q]["own"] == results[q]["best"])
+    for cut in range(1000, 495, -5):
+        count("best match", cut / 1000, lambda q: results[q]["best"] >= cut and results[q]["top"], lambda q: results[q]["top"] == truth(q))
+    for k in range(100, 0, -1):
+        count("SINTAX", k / 100, lambda q: name_of[q][1] >= k / 100 - 1e-9, lambda q: name_of[q][0] == truth(q))
+
+    bad = lambda x: (x[2] + x[3]) / max(1, sum(x[1:]))
     say(f"\n5. {rank.upper()} NAMES GIVEN, against two common ways to name sequences")
     say(f"{'':24}{f'{rank} in the reference':>26}{f'{rank} missing':>17}{'wrong among all':>18}")
     say(f"{'':24}{'right':>13}{'wrong':>13}{'named anyway':>17}{'names given':>18}")
+    of = lambda n, group: f"{n / len(group):.1%}" if group else "-"
+    for method, settings, text in ([(LISTS[0], MORE_RATES, "ITSure {:.0%}"), (LISTS[1], RATES, "one limit {:.0%}"),
+                                    ("best match", [x / 1000 for x in CUTOFFS[rank]], "best match >= {:.0%}"), ("SINTAX", SUPPORT, "SINTAX >= {:.2f}")]):
+        for setting in settings:
+            x = next(x for x in lines[method] if abs(x[0] - setting) < 1e-9)
+            say(f"  {text.format(setting):22}{of(x[1], yes):>13}{of(x[2], yes):>13}{of(x[3], no):>17}{bad(x):>18.1%}")
 
-    def names_line(text, right, wrong, anyway):
-        bad = len(wrong) + len(anyway)
-        say(f"  {text:22}{share(right, yes):>13}{share(wrong, yes):>13}{share(anyway, no):>17}{bad / max(1, bad + len(right)):>18.1%}")
-
-    for r in MORE_RATES:
-        names_line(f"ITSure {percent(r)}", happened(yes, "every", r, "right"), happened(yes, "every", r, "other"), happened(no, "every", r, "other"))
-    for cut in CUTOFFS[rank]:
-        named = lambda group: [q for q in group if results[q]["best"] >= cut and results[q]["top"]]
-        names_line(f"best match >= {cut / 10:.0f}%", [q for q in named(yes) if results[q]["top"] == truth(q)],
-                   [q for q in named(yes) if results[q]["top"] != truth(q)], named(no))
-    for s in SUPPORT:
-        name = lambda q: guess.get(q, {}).get(rank, ("", 0))
-        named = lambda group: [q for q in group if name(q)[1] >= s]
-        names_line(f"SINTAX >= {s:.2f}", [q for q in named(yes) if name(q)[0] == truth(q)],
-                   [q for q in named(yes) if name(q)[0] != truth(q)], named(no))
-    say(f"\nCalibration sequences: every {size[rank, 'every']:,}, as paper {size[rank, 'as paper']:,}")
+    say("\n6. RIGHT NAMES AT THE SAME SHARE OF WRONG NAMES. Each method at its best setting that gives no larger share of wrong names")
+    say(f"{'at most this wrong':24}" + "".join(f"{name:>13}" for name in ("SINTAX", "ITSure", "one limit", "best match")))
+    for setting in (1.00, 0.99, 0.95, 0.90, 0.80, 0.70, 0.50):
+        most = bad(next(x for x in lines["SINTAX"] if abs(x[0] - setting) < 1e-9))
+        best = lambda method: of(max((x[1] for x in lines[method] if bad(x) <= most), default=0), yes)
+        say(f"  {most:6.1%} (SINTAX {setting:.2f}) " + "".join(f"{best(method):>13}" for method in ("SINTAX", "ITSure", "one limit", "best match")))
+    say(f"\nCalibration sequences: {calibration:,}")
 
 
 if __name__ == "__main__":

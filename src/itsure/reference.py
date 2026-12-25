@@ -34,6 +34,7 @@ FEW = 100           # weight of the calibration sequences below which the error 
 FILES = {"reference.fasta": "reference.fasta.gz", "taxonomy.tsv": "taxonomy.tsv.gz",
          "calibration.tsv": "calibration.tsv.gz"}
 CALIBRATED = ("species", "genus", "family")
+AS_PAPER, IN_TURN = "as in the paper", "every taxon held out in turn"
 
 
 def tenths(text):
@@ -172,10 +173,10 @@ def build(fasta, out, name=None, as_paper=False, seed=None, threads=1, force=Fal
 
     if as_paper:
         seeds = dict(PAPER_SEEDS) if seed is None else dict.fromkeys(PAPER_SEEDS, seed)
-        method = {"method": "as in the paper", "seeds": seeds}
+        method = {"method": AS_PAPER, "seeds": seeds}
         found = {rank: calibrate_as_paper(records, sequence_of, rank, seeds, threads) for rank in CALIBRATED}
     else:
-        method = {"method": "every taxon held out in turn"}
+        method = {"method": IN_TURN}
         say(f"Matching all of them against each other, with {threads} threads. This is the slow part.")
         found = calibrate(records, sequence_of, threads)
     for rank in CALIBRATED:
@@ -262,6 +263,7 @@ class Reference:
         self._names = [x.split("\t")[1:] for x in text["taxonomy.tsv"].decode().split("\n")[1:-1]]
         self._calibration = [x.split("\t") for x in text["calibration.tsv"].decode().split("\n")[1:-1]]
         self.name = self.about["name"]
+        self.as_paper = self.about["calibration"]["method"] == AS_PAPER
 
     def taxa(self, rank):
         """The taxon of each sequence at this rank, "" where it has no name."""

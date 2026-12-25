@@ -65,7 +65,7 @@ def test_same_decisions_as_the_paper(as_paper, tmp_path, rank, rate):
             assert size > 10 or a == b                    # the scripts listed ten at most
         else:                                             # only for candidates exactly on the edge
             extra = [float(s) for t, s in b.items() if t not in a]
-            assert extra and all(round(float(n["best_identity"]) - s, 1) == record["width"] for s in extra)
+            assert extra and all(round(float(n["best_identity"]) - s, 1) == record["points_behind"] for s in extra)
 
 
 def test_every_taxon_is_really_left_out(reference):

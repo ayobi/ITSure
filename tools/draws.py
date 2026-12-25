@@ -44,7 +44,8 @@ def main():
     runs = []
     for label, seeds in [("paper", PAPER_SEEDS)] + [(f"seed {k}", dict.fromkeys(PAPER_SEEDS, k)) for k in range(a.draws)]:
         rows = calibrate_as_paper(records, sequence_of, "genus", seeds, a.threads)
-        x = Limits([(use, best, own, weight) for _, use, _, _, best, own, weight in rows], a.error_rate)
+        x = Limits([(use, best, own, weight) for _, use, _, _, best, own, weight in rows], a.error_rate,
+                   as_paper=True)
         runs.append([x.decide(m)[0] for m in matches])
         c, tenth = Counter(runs[-1]), lambda v: "never" if v is None else f"{v / 10:.1f}"
         print(f"{label:10}{len(rows):10,}{tenth(x.absent_to):>11}{tenth(x.width):>7}   "

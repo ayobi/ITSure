@@ -91,8 +91,7 @@ def parser():
     c.add_argument("-o", "--output", required=True, metavar="FOLDER", help="reference folder to make")
     c.add_argument("--name", help="what to call it in results, such as 'UNITE 10.0' (default: the folder name)")
     c.add_argument("--as-paper", action="store_true",
-                   help="calibrate as in the paper, with one random species per genus. Faster, and needed to "
-                        "repeat its results")
+                   help="calibrate and decide as in the paper. Faster, and needed to repeat its results")
     c.add_argument("--seed", type=whole(0), metavar="N",
                    help="with --as-paper: make other random choices than those of the paper")
     c.add_argument("--force", action="store_true", help="replace an existing reference")

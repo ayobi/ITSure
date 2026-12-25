@@ -60,6 +60,25 @@ settings and counts for your Methods section.
 
 Other options are `--rank species` or `family`, `--candidates 0` to list every candidate, and `--threads`.
 
+## How it decides
+
+1. **Is it absent?** ITSure looks at how well the sequence matches the reference at all. If almost every
+   sequence whose genus is in the reference would match better, it is called absent.
+2. **Which genera fit?** Otherwise, every genus that is not much further away than the best match is a
+   candidate. One candidate means identified, several mean unresolved.
+
+"Not much further" has two limits, and a candidate has to be within both:
+
+- how many points it is behind the best match
+- how many times as far from the sequence it is
+
+Say the best match is 98.0% identical and the closest sequence of another genus 92.0%. That genus is 6
+points behind. It is 3.4 times as far: 8.0% away against 2.0%, with half a percent added to both. (Half a
+percent is about one base. Without it, everything would be infinitely further than a perfect match.)
+
+None of these limits is a fixed number. They come from your reference and the error rate you choose, and
+`itsure identify` prints them.
+
 ## What the error rate covers
 
 - **If the genus of a sequence is in the reference**, the chance of a wrong decision is at most the
@@ -99,24 +118,31 @@ the sequences it was made with, so ITSure refuses a folder whose files have been
 
 ## Does the error rate hold?
 
-We built a reference from UNITE 10.0 (February 2025) and tested it on 10,264 sequences that UNITE 10.2
-(November 2026) names and that the reference did not hold, all from genera it did hold.
+We built a reference from UNITE 10.0 (February 2025) and tested ITSure 0.3.0 on sequences that UNITE 10.2
+(November 2026) names and that the reference did not hold. This is how often it was wrong about those
+whose species, genus or family was in the reference:
 
 | error rate asked for | 5% | 10% | 20% |
 |---|---|---|---|
-| wrong decisions | 2.2% | 5.1% | 12.0% |
-| wrong decisions on new species of those genera (2,574 sequences) | 3.5% | 8.2% | 17.4% |
+| species rank (2,471 sequences) | 4.5% | 9.3% | 16.6% |
+| genus rank (10,264 sequences) | 2.2% | 5.1% | 12.0% |
+| family rank (10,635 sequences) | 0.4% | 0.9% | 2.0% |
 
-At an error rate of 10%, ITSure gave the right genus to 35% of these sequences, and 3% of all the genus
-names it gave were wrong, sequences of missing genera included. Taking the genus of the best match at
-97% identity or more did that for 30% of them, and 7% of the names were wrong. [evaluation](evaluation)
-has the details, and what was decided before the test was run.
+ITSure 0.4.0 adds the second of the two limits above, so that more sequences get a genus. The same test
+of that version comes next. [evaluation](evaluation) has the details, how ITSure compares with SINTAX and
+with fixed cutoffs, and what was decided before each test.
 
 ## Repeat the paper
 
-The paper made a random choice where ITSure takes every species in turn. It held out one random species
-of every genus and split those sequences into two random halves. `itsure build --as-paper` does the same,
-with the seeds of the paper. It is also faster.
+ITSure differs from the paper in two ways:
+
+- **Nothing is random.** The paper held out one random species of every genus and split those sequences
+  into two random halves. ITSure takes every species in turn.
+- **There are two limits for the candidates.** The paper only had the first, the points behind the best
+  match.
+
+`itsure build --as-paper` makes a reference that does both as in the paper, with its seeds. It is also
+faster.
 
 With such a reference, ITSure gives the results of the paper. On its 4,605 soil sequences, against UNITE
 10.0 at genus rank and a 10% error rate, every outcome and every list of candidates is the same as with

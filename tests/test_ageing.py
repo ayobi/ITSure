@@ -44,27 +44,31 @@ def test_same_decisions_as_itsure(tmp_path, monkeypatch, capsys):
     records = list(read_fasta(UNITE))
     save = lambda name, some: (tmp_path / name).write_text("".join(f">{h}\n{s}\n" for h, s in some)) and str(tmp_path / name)
     old, new = save("old.fasta", [r for k, r in enumerate(records) if k % 4]), save("new.fasta", records)
-    monkeypatch.setattr(sys, "argv", ["ageing.py", old, new, "-o", str(tmp_path / "out"), "--seeds", "1"])
+    monkeypatch.setattr(sys, "argv", ["ageing.py", old, new, "-o", str(tmp_path / "out")])
     ageing.main()
     text = capsys.readouterr().out
     assert text.count("SINTAX >= 0.80") == 3 and text.strip() == (tmp_path / "out" / "summary.txt").read_text().strip()
 
     test = {(r["rank"], r["id"]): r for r in table(tmp_path / "out" / "test.tsv")}
     late = save("late.fasta", [(h.split("|")[1], s) for h, s in records if ("family", h.split("|")[1]) in test])
-    for as_paper in (False, True):
-        build(old, str(tmp_path / f"ref{as_paper}"), as_paper=as_paper, say=quiet)
-        for rank in ("species", "genus", "family"):
-            identify(late, str(tmp_path / f"ref{as_paper}"), str(tmp_path / "x.tsv"), rank=rank, most=0, say=quiet)
-            rows = [r for r in table(tmp_path / "x.tsv") if (rank, r["sequence"]) in test]
-            assert len(rows) > 150
-            for r in rows:
-                mine = test[rank, r["sequence"]]
-                assert mine["truth"] == mine["lineage"].split(";")[RANKS.index(rank)]
-                what = mine["as_paper_10%" if as_paper else "every_10%"]
-                if r["outcome"] == "identified":
-                    assert what == ("right" if r["name"] == mine["truth"] else "other")
-                elif r["outcome"] == "absent":
-                    assert what == "absent"
-                else:
-                    listed = r["candidates"] == "any" or mine["truth"] in [c.rsplit(":", 1)[0] for c in r["candidates"].split(",")]
-                    assert what == ("listed" if listed or mine["in_reference"] == "0" else "missed")
+    given = {(r["rank"], r["setting"]): r for r in table(tmp_path / "out" / "names.tsv") if r["method"] == "ITSure"}
+    build(old, str(tmp_path / "ref"), say=quiet)
+    for rank in ("species", "genus", "family"):
+        identify(late, str(tmp_path / "ref"), str(tmp_path / "x.tsv"), rank=rank, most=0, say=quiet)
+        rows = [r for r in table(tmp_path / "x.tsv") if (rank, r["sequence"]) in test]
+        assert len(rows) > 150
+        for r in rows:
+            mine = test[rank, r["sequence"]]
+            assert mine["truth"] == mine["lineage"].split(";")[RANKS.index(rank)]
+            what = mine["itsure_10%"]
+            if r["outcome"] == "identified":
+                assert what == ("right" if r["name"] == mine["truth"] else "other")
+            elif r["outcome"] == "absent":
+                assert what == "absent"
+            else:
+                listed = r["candidates"] == "any" or mine["truth"] in [c.rsplit(":", 1)[0] for c in r["candidates"].split(",")]
+                assert what == ("listed" if listed or mine["in_reference"] == "0" else "missed")
+        for rate in ("0.05", "0.1", "0.2"):               # the table of names counts the same decisions
+            mine = [(r["in_reference"], r[f"itsure_{float(rate):.0%}"]) for r in test.values() if r["rank"] == rank]
+            assert [int(given[rank, rate][x]) for x in ("right", "wrong", "missing_named_anyway")] == [
+                mine.count(x) for x in (("1", "right"), ("1", "other"), ("0", "other"))]

@@ -44,7 +44,7 @@ def identify(fasta, folder, out, rank="genus", error_rate=0.10, most=10, threads
     """Write the table to out, and a record of the run next to it. Returns the record."""
     _, vsearch = find_vsearch()
     reference = Reference(folder)
-    limits = Limits(reference.calibration(rank), error_rate)
+    limits = Limits(reference.calibration(rank), error_rate, as_paper=reference.as_paper)
     ids, sequences = read_sequences(fasta)
     uncut = [looks_uncut(s) for s in sequences]
     if sum(uncut) > UNCUT_LIMIT * len(ids) and not force:
@@ -105,7 +105,8 @@ def identify(fasta, folder, out, rank="genus", error_rate=0.10, most=10, threads
         "rank": rank, "error_rate": error_rate,
         "calibration": {**reference.about["calibration"], "sequences": reference.about["calibration_sequences"][rank]},
         "absent_at_or_below": None if limits.absent_to is None else limits.absent_to / 10,
-        "width": None if limits.width is None else limits.width / 10,
+        "points_behind": None if limits.width is None else limits.width / 10,
+        "times_as_far": None if limits.times is None else round(limits.times, 3),
         "outcomes": {o: outcomes[o] for o in OUTCOMES + ("skipped",)},
         "unresolved_by_shared_rank": {r or "none": shared[r] for r in RANKS[::-1] + ("",) if shared[r]},
         "notes": {n: sum(n in row["note"] for row in rows) for n in (UNCUT, NO_MATCH)},
@@ -138,11 +139,12 @@ def summary(record):
         text += ["", "Lowest rank shared by all candidates of the unresolved sequences:"]
         text += [line(r, n) for r, n in record["unresolved_by_shared_rank"].items()]
     text.append("")
-    absent, width = record["absent_at_or_below"], record["width"]
+    absent, points, times = (record[x] for x in ("absent_at_or_below", "points_behind", "times_as_far"))
     text.append(f"Absent: never at {rate}, because {record['nothing_absent_because']}." if absent is None else
                 f"Absent: best match of {absent:.1f}% or lower.")
     text.append(f"Candidates: no limit at {rate}, because the reference has too few calibration sequences for it."
-                if width is None else f"Candidates: within {width:.1f} points of the best match.")
+                if points is None else f"Candidates: at most {points:.1f} points behind the best match"
+                + ("." if times is None else f", and at most {times:.1f} times as far."))
     if record["notes"][NO_MATCH] > NO_MATCH_LIMIT * searched:
         text += ["", f"CHECK: {record['notes'][NO_MATCH] / searched:.0%} of the sequences match nothing in the reference. "
                      "Are they fungal ITS2,\nand in the forward direction?"]

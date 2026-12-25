@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from itsure.decide import ABSENCE, BOTH, WIDTH, Limits, Ranking, shared_name, upper_limit
+from itsure.decide import ABSENCE, BOTH, WIDTH, Limits, Ranking, both_limits, shared_name, times_as_far, upper_limit
 
 
 def test_p_value_counts_sequences_that_match_no_better():
@@ -26,14 +26,43 @@ def test_a_weight_counts_like_that_many_sequences():
                  rng.randrange(1, 4)) for _ in range(rng.randrange(5, 200))]
         repeated = [(use, best, own, 1) for use, best, own, weight in some for _ in range(weight)]
         for rate in (0.05, 0.1, 0.3):
-            a, b = Limits(some, rate), Limits(repeated, rate)
-            assert (a.absent_to, a.width, a.too_few) == (b.absent_to, b.width, b.too_few)
-            assert a.absence_p(800) == b.absence_p(800)
+            for as_paper in (False, True):
+                a, b = Limits(some, rate, as_paper), Limits(repeated, rate, as_paper)
+                assert (a.absent_to, a.width, a.times, a.too_few) == (b.absent_to, b.width, b.times, b.too_few)
+                assert a.absence_p(800) == b.absence_p(800)
 
 
-def limits(width, absent_to=None):
+def test_two_limits_against_their_definition():
+    """A taxon is off the list if at most the share of the calibration is as far out as it is. How far
+    out: the weight that is as many points behind or more, or as many times as far or more, whichever
+    is less. The new sequence counts as 1."""
+    rng = random.Random(4)
+    for _ in range(60):
+        rows = []
+        for _ in range(rng.randrange(1, 80)):
+            best = rng.randrange(600, 1001)
+            rows.append((best, rng.choice((best, rng.randrange(500, best + 1))), rng.choice((1, 0.5, 0.2, 1 / 3))))
+        total, share = 1 + sum(w for *_, w in rows), rng.choice((0.025, 0.05, 0.1, 0.3))
+
+        def weight_beyond(best, own):
+            return min(sum(w for b, o, w in rows if b - o >= best - own),
+                       sum(w for b, o, w in rows if times_as_far(b, o) >= times_as_far(best, own)))
+
+        out = [(weight_beyond(b, o), w) for b, o, w in rows]
+        points, times = both_limits(rows, share)
+        for _ in range(40):
+            best = rng.randrange(600, 1001)
+            other = rng.randrange(500, best + 1)
+            mine = 1 + weight_beyond(best, other)
+            p = (1 + sum(w for x, w in out if x <= mine + 1e-9)) / total
+            listed = points is None or (best - other <= points and times_as_far(best, other) <= times)
+            if abs(p - share) > 1e-9:                     # not decided by the last digit
+                assert listed == (p > share)
+
+
+def limits(width, absent_to=None, times=None):
     x = Limits([(BOTH, 900, 900, 1)], 0.1)
-    x.width, x.absent_to = width, absent_to
+    x.width, x.times, x.absent_to = width, times, absent_to
     return x
 
 
@@ -43,6 +72,15 @@ def test_outcomes():
     assert x.decide({"A": 990, "B": 975}) == ("unresolved", ["A", "B"])
     assert x.decide({"A": 700}) == ("absent", [])
     assert x.decide({}) == ("absent", [])
+
+
+def test_candidates_are_within_both_limits():
+    assert times_as_far(1000, 990) == 3 and times_as_far(900, 795) == 2        # half a percent added to both
+    x = limits(width=100, times=3)
+    assert x.decide({"A": 1000, "B": 990}) == ("unresolved", ["A", "B"])       # 1 point behind, 3 times as far
+    assert x.decide({"A": 1000, "B": 989}) == ("identified", ["A"])            # more than 3 times
+    assert x.decide({"A": 900, "B": 800}) == ("unresolved", ["A", "B"])        # 10 points, 2 times
+    assert x.decide({"A": 900, "B": 799}) == ("identified", ["A"])             # more than 10 points
 
 
 def test_a_candidate_exactly_on_the_edge_is_kept():
@@ -74,9 +112,9 @@ def test_blank_names_are_passed_over():
     assert shared_name([a, b])[:2] == ("order", "Hypocreales")
 
 
-@pytest.mark.parametrize("in_halves", [False, True])
+@pytest.mark.parametrize("as_paper", [False, True])
 @pytest.mark.parametrize("rate", [0.05, 0.10, 0.20])
-def test_the_error_rate_holds(rate, in_halves):
+def test_the_error_rate_holds(rate, as_paper):
     """Sequences whose taxon is in the reference get a wrong decision, or a wrong shared name,
     no more often than the error rate. 300 rounds of made-up identities."""
     rng = random.Random(5)
@@ -94,8 +132,8 @@ def test_the_error_rate_holds(rate, in_halves):
         rows = []
         for k in range(200):
             own, m = sequence()
-            rows.append(((ABSENCE, WIDTH)[k % 2] if in_halves else BOTH, max(m.values(), default=0), m.get(own, 0), 1))
-        x = Limits(rows, rate)
+            rows.append(((ABSENCE, WIDTH)[k % 2] if as_paper else BOTH, max(m.values(), default=0), m.get(own, 0), 1))
+        x = Limits(rows, rate, as_paper)
         for _ in range(20):
             own, m = sequence()
             outcome, candidates = x.decide(m)

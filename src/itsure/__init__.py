@@ -1,6 +1,6 @@
 """ITSure: identify fungal ITS2 sequences at an error rate you choose."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 
 class Problem(Exception):
