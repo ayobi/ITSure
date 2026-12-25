@@ -1,5 +1,3 @@
-# Draft recipe. After the v0.4.0 release on GitHub, fill in the checksum:
-#   curl -sL https://github.com/ayobi/ITSure/archive/refs/tags/v0.4.0.tar.gz | sha256sum
 {% set name = "itsure" %}
 {% set version = "0.4.0" %}
 
@@ -9,7 +7,7 @@ package:
 
 source:
   url: https://github.com/ayobi/ITSure/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: FILL_IN
+  sha256: 07caced91eebb1659a25eec777d9499ceb921a0017d1f4b793410913ed50efd7
 
 build:
   number: 0
@@ -48,3 +46,5 @@ about:
 extra:
   recipe-maintainers:
     - ayobi
+  identifiers:
+    - doi:10.5281/zenodo.25636221

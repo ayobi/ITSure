@@ -23,14 +23,14 @@ code and data of the paper are in [its-novelty](https://github.com/ayobi/its-nov
 ## Install
 
 ```bash
-conda create -n itsure -c conda-forge -c bioconda "python>=3.9" pip numpy vsearch
+conda create -n itsure -c conda-forge -c bioconda itsure
 conda activate itsure
-git clone https://github.com/ayobi/ITSure
-pip install ./ITSure
 itsure demo
 ```
 
 `itsure demo` runs a small made-up example in a second or two and ends with "ITSure works."
+
+The scripts in `evaluation` and `tools` are not part of the package. To use them, clone this repository.
 
 ## Identify your sequences
 
