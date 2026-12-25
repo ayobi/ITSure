@@ -118,19 +118,25 @@ the sequences it was made with, so ITSure refuses a folder whose files have been
 
 ## Does the error rate hold?
 
-We built a reference from UNITE 10.0 (February 2025) and tested ITSure 0.3.0 on sequences that UNITE 10.2
+We built a reference from UNITE 10.0 (February 2025) and tested ITSure on sequences that UNITE 10.2
 (November 2026) names and that the reference did not hold. This is how often it was wrong about those
 whose species, genus or family was in the reference:
 
 | error rate asked for | 5% | 10% | 20% |
 |---|---|---|---|
-| species rank (2,471 sequences) | 4.5% | 9.3% | 16.6% |
-| genus rank (10,264 sequences) | 2.2% | 5.1% | 12.0% |
-| family rank (10,635 sequences) | 0.4% | 0.9% | 2.0% |
+| species rank (2,471 sequences) | 4.9% | 9.4% | 16.9% |
+| genus rank (10,264 sequences) | 2.1% | 5.3% | 11.7% |
+| family rank (10,635 sequences) | 0.5% | 1.0% | 2.2% |
 
-ITSure 0.4.0 adds the second of the two limits above, so that more sequences get a genus. The same test
-of that version comes next. [evaluation](evaluation) has the details, how ITSure compares with SINTAX and
-with fixed cutoffs, and what was decided before each test.
+**ITSure or SINTAX?** If you only want as many names as possible, SINTAX gives more. At the same share of
+wrong names, it gave the right genus to 70% of these sequences and ITSure to 60%, and the right family to
+85% against 77%. At species rank they were about equal. What ITSure adds is an error rate you choose,
+sequences declared absent, and a list of candidates for the rest. Both did much better than the name of the
+best match above a fixed identity.
+
+![Error rates and right names in the test](evaluation/results/2026-12-25_two_limits_itsure_0.4.0.png)
+
+[evaluation](evaluation) explains the figure. It also says what was decided before the test was run.
 
 ## Repeat the paper
 
@@ -147,6 +153,7 @@ faster.
 With such a reference, ITSure gives the results of the paper. On its 4,605 soil sequences, against UNITE
 10.0 at genus rank and a 10% error rate, every outcome and every list of candidates is the same as with
 the paper's scripts (its-novelty v0.3.1): 1,095 sequences identified, 2,717 unresolved and 793 absent.
+Without `--as-paper`, ITSure 0.4.0 identifies 2,081 of them, leaves 1,588 unresolved and declares 936 absent.
 
 A wider comparison used the same soil sequences against 11,000 public ITS2 sequences of CBS strains (from
 [dnabarcoder](https://github.com/vuthuyduong/dnabarcoder)), at three ranks and five error rates.

@@ -5,7 +5,8 @@
 - **More sequences get a genus, at the same error rate.** The list of candidates now has two limits. A
   genus has to be close to the best match in points, as before, and it must not be too many times as far
   from the sequence. With the first limit alone, the list was as wide for a 99% match as for an 80% match,
-  and many close matches stayed unresolved. `evaluation/` has the reasons and the test.
+  and many close matches stayed unresolved. In a test on sequences that UNITE added later, ITSure at 10%
+  gave 43% of them their right genus instead of 35%, and the error rate held. See `evaluation/`.
 - **`--as-paper` references keep the single limit of the paper** and give its results.
 - **References made with 0.3.0 still work.** They do not have to be built again.
 - **The run record** has `points_behind` and `times_as_far` instead of `width`.

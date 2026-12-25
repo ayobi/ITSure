@@ -4,6 +4,7 @@ import csv
 import importlib.util
 import os
 import shutil
+import subprocess
 import sys
 
 import pytest
@@ -48,6 +49,11 @@ def test_same_decisions_as_itsure(tmp_path, monkeypatch, capsys):
     ageing.main()
     text = capsys.readouterr().out
     assert text.count("SINTAX >= 0.80") == 3 and text.strip() == (tmp_path / "out" / "summary.txt").read_text().strip()
+
+    if importlib.util.find_spec("matplotlib"):            # the figure is optional
+        picture = tmp_path / "figure.png"
+        subprocess.run([sys.executable, os.path.join(HERE, "..", "evaluation", "figure.py"), str(tmp_path / "out"), str(picture)], check=True)
+        assert picture.stat().st_size > 10_000
 
     test = {(r["rank"], r["id"]): r for r in table(tmp_path / "out" / "test.tsv")}
     late = save("late.fasta", [(h.split("|")[1], s) for h, s in records if ("family", h.split("|")[1]) in test])

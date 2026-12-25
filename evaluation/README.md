@@ -11,14 +11,17 @@ a mistake.
 
 ```bash
 python3 evaluation/ageing.py unite_10.0.ITS2.fasta unite_10.2.ITS2.fasta -o ageing --threads 32
+python3 evaluation/figure.py ageing ageing.png
 ```
 
-It prints a summary and writes it to `ageing/summary.txt`. The folder also gets three tables: `test.tsv`
-with one row per test sequence and rank, `calibration.tsv` with one per calibration sequence and rank,
-and `names.tsv` with the number of right and wrong names that every method gives at every setting.
+The first command prints a summary and writes it to `ageing/summary.txt`. The folder also gets three
+tables: `test.tsv` with one row per test sequence and rank, `calibration.tsv` with one per calibration
+sequence and rank, and `names.tsv` with the number of right and wrong names that every method gives at
+every setting. The second command draws the figure below. It needs matplotlib.
 
-The test has been run twice, and a third run is planned. What had to come out was written down before
-each of them. The script has changed along the way. To repeat a run, use the version named there.
+The test has been run three times, and what would count as a pass was written down before each run. The
+third run is the one of the current version. The script has changed along the way. To repeat an earlier
+run, use the version named there.
 
 ## First run: genus rank
 
@@ -126,7 +129,10 @@ more often a high one. Of the 4,605 soil sequences of the paper, matched against
 
 ## Third run: two limits for the list
 
-**Decided before the run**, on 25 December 2026
+25 December 2026, with ITSure 0.4.0. The full output is in
+[results](results/2026-12-25_two_limits_itsure_0.4.0.txt).
+
+**Decided before the run**
 
 1. **The error rate holds** at a rank if the share of wrong decisions among test sequences whose species,
    genus or family is in the reference is no higher than the rate asked for, at 5%, 10% and 20%.
@@ -136,5 +142,40 @@ more often a high one. Of the 4,605 soil sequences of the paper, matched against
 3. **The rest is description:** the names shared by all candidates (part 4), the soil sequences, SINTAX and
    the fixed cutoffs. We report them whatever comes out.
 
-This will be the third look at the same test sequences. The second limit was not tuned on them, but the
-second run is the reason that it exists.
+This is the third look at the same test sequences. The second limit was not tuned on them, but the second
+run is the reason that it exists.
+
+**What we found**
+
+| wrong decisions at an error rate of | 5% | 10% | 20% |
+|---|---|---|---|
+| species rank: 2,471 sequences whose species is in the reference | | | |
+| - two limits | 4.9% | 9.4% | 16.9% |
+| - one limit | 4.5% | 9.3% | 16.6% |
+| genus rank: 10,264 sequences | | | |
+| - two limits | 2.1% | 5.3% | 11.7% |
+| - one limit | 2.2% | 5.1% | 12.0% |
+| family rank: 10,635 sequences | | | |
+| - two limits | 0.5% | 1.0% | 2.2% |
+| - one limit | 0.4% | 0.9% | 2.0% |
+
+- **The error rate held at all three ranks.** The figure shows every rate from 1% to 30%. Only species rank
+  went over anywhere, and by very little: 4.2% at 4%, and 1.01% at 1%.
+- **The second limit stays.** At the same share of wrong names (5.5%), ITSure gave the right genus to 60% of
+  the sequences with it and to 56% without it. At an error rate of 10%, it gave the right genus to 43%
+  instead of 35%, the right species to 20% instead of 11%, and the right family to 59% instead of 42%.
+- **It costs little.** At 10%, 2,081 of the 4,605 soil sequences got a genus, instead of 1,297. Another 516
+  got a family name, instead of 996. Together that is 2,597 instead of 2,293.
+- **SINTAX is still ahead at genus and family rank.** At a support of 0.95 it gave the right genus to 70% of
+  the sequences and the right family to 85%. At the same share of wrong names, ITSure gave 60% and 77%. At
+  species rank the two were about equal (40% and 41%).
+
+![Results of the third run](results/2026-12-25_two_limits_itsure_0.4.0.png)
+
+**a**, the share of wrong decisions at every error rate from 1% to 30%, among sequences whose species, genus or
+family is in the reference. The lighter line shows the harder case: at genus rank only the 2,574 sequences
+whose species the reference does not hold, and at family rank only the 371 whose genus it does not hold.
+**b**, the share of those sequences that get their right name, against the share of wrong ones among all names
+given. The names given to sequences whose species, genus or family is missing from the reference count as
+wrong. ITSure is drawn from an error rate of 1% to 40%, SINTAX from a support of 1.00 to 0.50, and the best
+match from 100% to 85% identity, wherever a method gives at least 100 names.
