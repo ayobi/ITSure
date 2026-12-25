@@ -1,0 +1,249 @@
+AGEING TEST. ITSure 0.4.0, vsearch 2.33.0
+Reference: old.fasta, 6,333 sequences
+Test: 4,645 sequences that are named in new.fasta and not in the reference
+  143 of them were in the old release, but without a usable name
+
+
+==================== SPECIES RANK ====================
+4,645 test sequences have a species name. In the reference: 1,101. Missing from it: 3,544, of 1,977 species
+157 reference sequences have another species name now
+
+1. SPECIES IN THE REFERENCE: wrong decisions, with a 95% interval from drawing whole species
+error rate asked for                            5%                   10%                   20%
+ all 1,101
+  ITSure                          2.5% (1.6%-3.6%)     8.2% (6.3%-10.0%)   14.5% (12.2%-17.0%)
+  one limit                       2.5% (1.5%-3.6%)      7.4% (5.6%-9.1%)   14.5% (12.2%-17.0%)
+  names as released               4.5% (3.1%-6.0%)    10.2% (8.0%-12.3%)   16.5% (14.1%-19.2%)
+ each of the 716 species counted once
+  ITSure                                      3.0%                  9.0%                 16.3%
+  one limit                                   2.9%                  8.2%                 16.3%
+
+2. WHAT HAPPENED TO THEM
+                  right species wrong species  list with it  list without   absent   absent to  points  times
+  ITSure       5%         30.2%          0.5%         67.2%          1.3%     0.8%        93.2     6.9    9.3
+  ITSure      10%         48.3%          1.3%         43.5%          3.0%     3.9%        96.4     1.3    2.4
+  ITSure      20%         56.9%          4.7%         28.5%          3.5%     6.4%        97.9     0.0    1.0
+  one limit    5%         30.2%          0.4%         67.4%          1.3%     0.8%        93.2     4.6      -
+  one limit   10%         43.7%          1.1%         49.0%          2.4%     3.9%        96.4     1.3      -
+  one limit   20%         56.9%          4.7%         28.5%          3.5%     6.4%        97.9     0.0      -
+
+3. SPECIES MISSING FROM THE REFERENCE (nothing is promised here)
+                         absent    unresolved wrong species
+  ITSure       5%         41.6%         49.2%          9.1%
+  ITSure      10%         54.9%         29.9%         15.2%
+  ITSure      20%         63.2%         16.4%         20.4%
+  one limit    5%         41.6%         45.5%         12.9%
+  one limit   10%         54.9%         31.1%         14.0%
+  one limit   20%         63.2%         16.4%         20.4%
+
+4. NAMES SHARED BY ALL CANDIDATES at 10%: how many unresolved sequences got one, and how many of those names are right
+                              species in the reference                         species missing
+                            ITSure           one limit              ITSure           one limit
+  genus                294 (97.6%)         311 (98.4%)         489 (82.0%)         496 (79.8%)
+  family               132 (99.2%)         141 (99.3%)         297 (97.3%)         311 (97.7%)
+  order                55 (100.0%)         74 (100.0%)         119 (99.2%)         123 (99.2%)
+  class                16 (100.0%)         20 (100.0%)        107 (100.0%)        120 (100.0%)
+  phylum               13 (100.0%)         16 (100.0%)         43 (100.0%)         48 (100.0%)
+
+5. SPECIES NAMES GIVEN, against two common ways to name sequences
+                          species in the reference  species missing   wrong among all
+                                right        wrong     named anyway       names given
+  ITSure 1%                      0.0%         0.0%             0.0%              0.0%
+  ITSure 2%                      4.5%         0.0%             0.5%             25.8%
+  ITSure 5%                     30.2%         0.5%             9.1%             49.7%
+  ITSure 10%                    48.3%         1.3%            15.2%             50.9%
+  ITSure 15%                    51.9%         2.1%            15.7%             50.3%
+  ITSure 20%                    56.9%         4.7%            20.4%             55.2%
+  ITSure 30%                    55.0%         4.3%            16.1%             50.6%
+  ITSure 40%                    52.3%         3.9%            14.7%             49.4%
+  ITSure 50%                    51.2%         3.8%            13.7%             48.4%
+  one limit 5%                  30.2%         0.4%            12.9%             58.1%
+  one limit 10%                 43.7%         1.1%            14.0%             51.3%
+  one limit 20%                 56.9%         4.7%            20.4%             55.2%
+  best match >= 100%            56.3%        18.9%            20.1%             59.7%
+  best match >= 99%             65.2%        22.1%            29.4%             64.1%
+  best match >= 98%             69.8%        23.8%            36.8%             67.1%
+  best match >= 97%             71.5%        24.1%            42.9%             69.4%
+  SINTAX >= 1.00                50.3%         5.6%            19.4%             57.5%
+  SINTAX >= 0.95                57.2%         8.4%            30.9%             65.3%
+  SINTAX >= 0.80                64.8%        14.5%            43.8%             70.6%
+  SINTAX >= 0.50                72.1%        25.2%            70.1%             77.7%
+
+6. RIGHT NAMES AT THE SAME SHARE OF WRONG NAMES. Each method at its best setting that gives no larger share of wrong names
+at most this wrong             SINTAX       ITSure    one limit   best match
+   57.5% (SINTAX 1.00)         50.3%        57.5%        58.1%         0.0%
+   61.0% (SINTAX 0.99)         52.3%        57.5%        58.1%        58.8%
+   65.3% (SINTAX 0.95)         57.2%        57.5%        58.1%        65.2%
+   67.5% (SINTAX 0.90)         60.3%        57.5%        58.1%        69.8%
+   70.6% (SINTAX 0.80)         64.8%        57.5%        58.1%        71.9%
+   73.5% (SINTAX 0.70)         68.1%        57.5%        58.1%        74.0%
+   77.7% (SINTAX 0.50)         72.1%        57.5%        58.1%        74.4%
+
+Calibration sequences: 3,599
+
+
+==================== GENUS RANK ====================
+4,645 test sequences have a genus name. In the reference: 2,849. Missing from it: 1,796, of 324 genera
+163 reference sequences have another genus name now
+
+1. GENUS IN THE REFERENCE: wrong decisions, with a 95% interval from drawing whole genera
+error rate asked for                            5%                   10%                   20%
+ all 2,849
+  ITSure                          1.2% (0.7%-1.9%)      4.3% (3.1%-5.8%)    10.3% (7.7%-13.7%)
+  one limit                       1.3% (0.8%-1.9%)      4.2% (3.1%-5.8%)    10.0% (7.3%-13.6%)
+  names as released               2.5% (1.5%-4.0%)      6.0% (4.3%-8.5%)    12.1% (9.0%-16.2%)
+ 1,748 with their species not in the reference
+  ITSure                          1.8% (1.0%-2.8%)      6.7% (4.8%-9.2%)   16.4% (12.2%-22.0%)
+  one limit                       1.9% (1.2%-3.0%)      6.8% (4.8%-9.2%)   15.9% (11.6%-21.9%)
+ 1,101 with their species in the reference
+  ITSure                          0.3% (0.0%-0.6%)      0.5% (0.1%-0.9%)      0.6% (0.2%-1.2%)
+  one limit                       0.2% (0.0%-0.5%)      0.3% (0.0%-0.7%)      0.6% (0.2%-1.2%)
+ each of the 556 genera counted once
+  ITSure                                      2.5%                  7.0%                 16.7%
+  one limit                                   2.5%                  7.9%                 16.9%
+
+2. WHAT HAPPENED TO THEM
+                    right genus   wrong genus  list with it  list without   absent   absent to  points  times
+  ITSure       5%          6.7%          0.1%         92.0%          0.8%     0.3%        55.0    44.6   38.0
+  ITSure      10%         17.3%          0.5%         78.4%          1.9%     1.9%        69.1    34.2   20.6
+  ITSure      20%         31.4%          1.7%         58.3%          2.9%     5.7%        79.5    18.5    9.4
+  one limit    5%          2.4%          0.0%         96.3%          1.0%     0.3%        55.0    37.7      -
+  one limit   10%          6.1%          0.1%         89.7%          2.2%     1.9%        69.1    26.6      -
+  one limit   20%         23.5%          1.0%         66.5%          3.3%     5.7%        79.5    12.4      -
+
+3. GENUS MISSING FROM THE REFERENCE (nothing is promised here)
+                         absent    unresolved   wrong genus
+  ITSure       5%          1.6%         97.6%          0.8%
+  ITSure      10%          6.4%         91.1%          2.4%
+  ITSure      20%         15.8%         76.1%          8.2%
+  one limit    5%          1.6%         98.4%          0.1%
+  one limit   10%          6.4%         93.0%          0.6%
+  one limit   20%         15.8%         76.1%          8.2%
+
+4. NAMES SHARED BY ALL CANDIDATES at 10%: how many unresolved sequences got one, and how many of those names are right
+                                genus in the reference                           genus missing
+                            ITSure           one limit              ITSure           one limit
+  family               422 (99.1%)        277 (100.0%)          34 (88.2%)         10 (100.0%)
+  order                333 (99.7%)        162 (100.0%)          95 (98.9%)         165 (99.4%)
+  class               303 (100.0%)         496 (99.8%)          86 (98.8%)         187 (98.9%)
+  phylum              547 (100.0%)        756 (100.0%)        169 (100.0%)        289 (100.0%)
+
+5. GENUS NAMES GIVEN, against two common ways to name sequences
+                            genus in the reference    genus missing   wrong among all
+                                right        wrong     named anyway       names given
+  ITSure 1%                      0.0%         0.0%             0.0%              0.0%
+  ITSure 2%                      1.4%         0.0%             0.0%              0.0%
+  ITSure 5%                      6.7%         0.1%             0.8%              8.6%
+  ITSure 10%                    17.3%         0.5%             2.4%             10.5%
+  ITSure 15%                    26.0%         1.2%             4.9%             14.1%
+  ITSure 20%                    31.4%         1.7%             8.2%             17.9%
+  ITSure 30%                    45.2%         3.2%            16.5%             23.1%
+  ITSure 40%                    51.0%         4.6%            26.1%             29.2%
+  ITSure 50%                    58.7%         7.5%            35.0%             33.5%
+  one limit 5%                   2.4%         0.0%             0.1%              1.4%
+  one limit 10%                  6.1%         0.1%             0.6%              7.0%
+  one limit 20%                 23.5%         1.0%             8.2%             20.8%
+  best match >= 97%             61.2%        12.6%            26.2%             32.3%
+  best match >= 95%             65.5%        13.5%            36.1%             35.7%
+  best match >= 93%             68.6%        14.6%            45.4%             38.7%
+  best match >= 90%             71.0%        15.3%            61.6%             43.3%
+  SINTAX >= 1.00                56.9%         5.5%            21.3%             25.0%
+  SINTAX >= 0.95                64.4%         7.9%            32.5%             30.6%
+  SINTAX >= 0.80                71.5%        10.7%            49.9%             37.1%
+  SINTAX >= 0.50                77.6%        17.6%            76.8%             45.9%
+
+6. RIGHT NAMES AT THE SAME SHARE OF WRONG NAMES. Each method at its best setting that gives no larger share of wrong names
+at most this wrong             SINTAX       ITSure    one limit   best match
+   25.0% (SINTAX 1.00)         56.9%        47.3%        27.7%        43.4%
+   26.7% (SINTAX 0.99)         60.0%        48.7%        29.9%        43.4%
+   30.6% (SINTAX 0.95)         64.4%        52.8%        32.2%        59.5%
+   32.9% (SINTAX 0.90)         67.4%        58.4%        36.5%        61.2%
+   37.1% (SINTAX 0.80)         71.5%        58.7%        51.7%        66.4%
+   41.1% (SINTAX 0.70)         74.0%        58.7%        51.7%        70.3%
+   45.9% (SINTAX 0.50)         77.6%        58.7%        51.7%        73.6%
+
+Calibration sequences: 5,413
+
+
+==================== FAMILY RANK ====================
+4,645 test sequences have a family name. In the reference: 4,540. Missing from it: 105, of 61 families
+0 reference sequences have another family name now
+
+1. FAMILY IN THE REFERENCE: wrong decisions, with a 95% interval from drawing whole families
+error rate asked for                            5%                   10%                   20%
+ all 4,540
+  ITSure                          1.2% (0.6%-2.0%)      3.3% (1.9%-5.8%)     8.2% (5.5%-12.8%)
+  one limit                       1.4% (0.5%-3.0%)      4.4% (2.2%-8.7%)     8.1% (4.7%-13.6%)
+  names as released               1.1% (0.6%-2.0%)      3.1% (1.7%-5.5%)     8.1% (5.4%-12.7%)
+ 1,691 with their genus not in the reference
+  ITSure                          1.7% (0.5%-4.0%)     5.3% (1.9%-11.9%)    14.1% (8.1%-25.7%)
+  one limit                       2.4% (0.3%-6.9%)     7.7% (2.1%-19.4%)    13.5% (5.3%-28.8%)
+ 2,849 with their genus in the reference
+  ITSure                          0.8% (0.5%-1.4%)      2.1% (1.4%-3.1%)      4.7% (3.4%-6.7%)
+  one limit                       0.8% (0.4%-1.4%)      2.5% (1.7%-3.5%)      4.8% (3.5%-6.8%)
+ each of the 242 families counted once
+  ITSure                                      1.9%                  6.3%                 17.1%
+  one limit                                   1.7%                 10.0%                 18.8%
+
+2. WHAT HAPPENED TO THEM
+                   right family  wrong family  list with it  list without   absent   absent to  points  times
+  ITSure       5%         12.0%          0.2%         86.8%          0.4%     0.5%        51.6    41.6   37.4
+  ITSure      10%         21.2%          0.7%         75.5%          1.0%     1.6%        63.6    35.3   21.0
+  ITSure      20%         33.4%          2.0%         58.3%          2.5%     3.7%        71.4    23.9    9.2
+  one limit    5%          3.3%          0.0%         95.3%          0.9%     0.5%        51.6    35.9      -
+  one limit   10%         11.2%          0.2%         84.4%          2.7%     1.6%        63.6    25.6      -
+  one limit   20%         21.9%          1.3%         70.1%          3.1%     3.7%        71.4    17.4      -
+
+3. FAMILY MISSING FROM THE REFERENCE (nothing is promised here)
+                         absent    unresolved  wrong family
+  ITSure       5%          7.6%         92.4%          0.0%
+  ITSure      10%         25.7%         73.3%          1.0%
+  ITSure      20%         42.9%         52.4%          4.8%
+  one limit    5%          7.6%         91.4%          1.0%
+  one limit   10%         25.7%         72.4%          1.9%
+  one limit   20%         42.9%         50.5%          6.7%
+
+4. NAMES SHARED BY ALL CANDIDATES at 10%: how many unresolved sequences got one, and how many of those names are right
+                               family in the reference                          family missing
+                            ITSure           one limit              ITSure           one limit
+  order                417 (99.8%)        368 (100.0%)            1 (0.0%)                   0
+  class                379 (99.7%)         709 (99.7%)                   0           5 (60.0%)
+  phylum              680 (100.0%)      1,025 (100.0%)          8 (100.0%)         13 (100.0%)
+
+5. FAMILY NAMES GIVEN, against two common ways to name sequences
+                           family in the reference   family missing   wrong among all
+                                right        wrong     named anyway       names given
+  ITSure 1%                      0.0%         0.0%             0.0%              0.0%
+  ITSure 2%                      2.6%         0.0%             0.0%              0.0%
+  ITSure 5%                     12.0%         0.2%             0.0%              1.8%
+  ITSure 10%                    21.2%         0.7%             1.0%              3.2%
+  ITSure 15%                    29.5%         1.6%             3.8%              5.4%
+  ITSure 20%                    33.4%         2.0%             4.8%              6.1%
+  ITSure 30%                    39.9%         4.0%             9.5%              9.6%
+  ITSure 40%                    48.1%         5.5%            13.3%             10.7%
+  ITSure 50%                    52.9%         7.0%            17.1%             12.2%
+  one limit 5%                   3.3%         0.0%             1.0%              1.3%
+  one limit 10%                 11.2%         0.2%             1.9%              1.9%
+  one limit 20%                 21.9%         1.3%             6.7%              6.3%
+  best match >= 90%             63.6%        14.7%             9.5%             19.0%
+  best match >= 87%             67.1%        16.2%            15.2%             19.8%
+  best match >= 85%             68.8%        16.8%            19.0%             20.0%
+  best match >= 80%             71.8%        19.6%            32.4%             22.1%
+  SINTAX >= 1.00                54.8%         7.4%            11.4%             12.2%
+  SINTAX >= 0.95                61.1%         9.8%            19.0%             14.3%
+  SINTAX >= 0.80                67.8%        14.1%            27.6%             17.8%
+  SINTAX >= 0.50                74.4%        20.1%            53.3%             22.3%
+
+6. RIGHT NAMES AT THE SAME SHARE OF WRONG NAMES. Each method at its best setting that gives no larger share of wrong names
+at most this wrong             SINTAX       ITSure    one limit   best match
+   12.2% (SINTAX 1.00)         54.8%        52.4%        40.5%        31.7%
+   13.1% (SINTAX 0.99)         57.3%        52.9%        40.5%        31.7%
+   14.3% (SINTAX 0.95)         61.1%        52.9%        40.5%        48.6%
+   15.4% (SINTAX 0.90)         63.7%        52.9%        40.5%        52.8%
+   17.8% (SINTAX 0.80)         67.8%        52.9%        40.5%        57.7%
+   19.4% (SINTAX 0.70)         71.1%        52.9%        40.5%        64.9%
+   22.3% (SINTAX 0.50)         74.4%        52.9%        40.5%        72.0%
+
+Calibration sequences: 5,654
+
+Time: 2 min with 2 threads

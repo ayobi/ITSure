@@ -10,6 +10,10 @@
 - **`--as-paper` references keep the single limit of the paper** and give its results.
 - **References made with 0.3.0 still work.** They do not have to be built again.
 - **The run record** has `points_behind` and `times_as_far` instead of `width`.
+- **More checks in `evaluation/`:** the error rate for every phylum, the error rate without any new sequences,
+  and the files on which the second limit was worked out.
+
+An earlier state of this version was released under the wrong number, v0.2.1. The program is the same.
 
 ## 0.3.0
 

@@ -23,6 +23,10 @@ The test has been run three times, and what would count as a pass was written do
 third run is the one of the current version. The script has changed along the way. To repeat an earlier
 run, use the version named there.
 
+Three more scripts belong to this folder. `phyla.py` counts the wrong decisions for every phylum, `halves.py`
+tests the error rate without any new sequences, and `cbs.py` makes the files on which the second limit was
+worked out. They are explained [at the end](#further-checks).
+
 ## First run: genus rank
 
 25 December 2026, with ITSure 0.2.0. The full output is in
@@ -117,7 +121,7 @@ that example, the second genus is 7 times as far (10% away against 1%, with half
 A genus that is past either limit is off the list. The two limits are set together on the calibration
 sequences, so that the right genus is still off the list no more often than the error rate allows.
 
-We worked this out on 11,000 ITS2 sequences of CBS strains, not on UNITE. With part of them as the
+We worked this out on 11,000 ITS2 sequences of CBS strains ([how to repeat it](#the-cbs-sequences)), not on UNITE. With part of them as the
 reference and 4,645 others as the test, ITSure at 10% gave the right genus to 17.3% of the sequences
 instead of 6.1%. Wrong decisions were 4.3% instead of 4.2%. These sequences are much harder than those of
 UNITE 10.2: 39% of them are from genera that the reference does not hold.
@@ -130,7 +134,9 @@ more often a high one. Of the 4,605 soil sequences of the paper, matched against
 ## Third run: two limits for the list
 
 25 December 2026, with ITSure 0.4.0. The full output is in
-[results](results/2026-12-25_two_limits_itsure_0.4.0.txt).
+[results](results/2026-12-25_two_limits_itsure_0.4.0.txt), and so are
+[the tables behind it](results/2026-12-25_two_limits_itsure_0.4.0_tables.zip). With them, the figure can be
+drawn and every number checked without the UNITE files.
 
 **Decided before the run**
 
@@ -179,3 +185,64 @@ whose species the reference does not hold, and at family rank only the 371 whose
 given. The names given to sequences whose species, genus or family is missing from the reference count as
 wrong. ITSure is drawn from an error rate of 1% to 40%, SINTAX from a support of 1.00 to 0.50, and the best
 match from 100% to 85% identity, wherever a method gives at least 100 names.
+
+## Further checks
+
+The first two came after the third run, and nothing in ITSure was changed because of them. The last one came
+before it: this is where the second limit was worked out.
+
+### Phyla
+
+```bash
+python3 evaluation/phyla.py ageing
+```
+
+The rates above are averages over all fungi. For the phyla with at least 100 test sequences whose species or
+genus is in the reference, they look like this ([full output](results/2026-12-25_by_phylum_itsure_0.4.0.txt)):
+
+| wrong decisions at an error rate of | sequences | 5% | 10% | 20% |
+|---|---|---|---|---|
+| species rank: Ascomycota | 1,175 | 4.7% | 8.6% | 16.3% |
+| - Basidiomycota | 1,123 | 3.4% | 8.4% | 15.7% |
+| - Glomeromycota | 132 | 17.4% | 23.5% | 25.0% |
+| genus rank: Ascomycota | 4,591 | 2.2% | 4.8% | 11.0% |
+| - Basidiomycota | 5,248 | 1.7% | 5.2% | 11.6% |
+| - Glomeromycota | 229 | 7.4% | 12.7% | 23.1% |
+| - Mucoromycota | 151 | 7.9% | 11.3% | 19.9% |
+
+The error rate held for the two large phyla and not for the arbuscular mycorrhizal fungi (Glomeromycota). Most
+of the mistakes there are sequences declared absent although their species is in the reference: no named
+species in it is more than 80.3% identical to them. At family rank the rate held in every phylum.
+
+### Sequences just like the calibration sequences
+
+```bash
+python3 evaluation/halves.py ageing/calibration.tsv
+```
+
+The ageing test depends on what UNITE happened to add. This check does not. It takes the calibration sequences
+themselves, sets the limits with those of half of the genera, picked at random, and decides on the others. It
+does that 200 times ([full output](results/2026-12-25_halves_itsure_0.4.0.txt)):
+
+| wrong decisions at an error rate of | 5% | 10% | 20% |
+|---|---|---|---|
+| species rank | 4.5% | 9.2% | 18.4% |
+| genus rank | 4.8% | 9.5% | 18.8% |
+| family rank | 3.1% | 10.0% | 19.6% |
+
+On average the error rate holds. A single draw can be over it, above all at family rank: at 10%, the middle 95%
+of the draws there run from 3.9% to 16.9%. There are far fewer families than genera, and a few large ones hold
+much of the weight.
+
+### The CBS sequences
+
+```bash
+git clone https://github.com/vuthuyduong/dnabarcoder
+python3 evaluation/cbs.py dnabarcoder/data cbs
+python3 evaluation/ageing.py cbs/old.fasta cbs/new.fasta -o cbs/ageing
+```
+
+This makes two "releases" from the ITS2 sequences of CBS strains and runs the ageing test on them, in a few
+minutes on a laptop. The sequences and names are real, and what changes between the releases is made up. We used
+the files of dnabarcoder commit 715994e. The output is in
+[results](results/2026-12-25_cbs_itsure_0.4.0.txt).

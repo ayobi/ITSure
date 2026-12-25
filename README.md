@@ -88,6 +88,10 @@ None of these limits is a fixed number. They come from your reference and the er
   candidates share is right as well.
 - **If its genus is not in the reference, nothing is promised.** It should come out absent, but it
   may stay unresolved, or now and then be identified as a relative. The paper measures how often.
+- **It is an average over all fungi.** In [our test](#does-the-error-rate-hold) it held for Ascomycota and
+  Basidiomycota, but not for arbuscular mycorrhizal fungi (Glomeromycota). At species rank and an error rate
+  of 10%, 23% of the decisions on them were wrong. Nearly all of those were sequences declared absent although
+  their species is in the reference.
 - **It is a rate per sequence, not per list.** If most fungi in your samples are missing from the
   reference, a larger share of the identified ones will be wrong.
 - **It assumes fungal ITS2, cut the same way as the reference.** ITSure stops if your sequences
@@ -171,7 +175,9 @@ reference and sequences, and `tools/compare_v031.py` compares any table with one
 ## Cite
 
 Please cite the paper above, the UNITE release you used (its DOI is on the download page) and vsearch
-(Rognes et al. 2016, doi:10.7717/peerj.2584).
+(Rognes et al. 2016, doi:10.7717/peerj.2584). ITSure itself is archived at Zenodo,
+[doi:10.5281/zenodo.25636221](https://doi.org/10.5281/zenodo.25636221). That DOI always leads to the newest
+version, and every version also has its own.
 
 ## Licence
 

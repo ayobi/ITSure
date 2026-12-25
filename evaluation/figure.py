@@ -48,7 +48,7 @@ def main(folder, out):
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
                          "font.size": 7.5, "axes.edgecolor": "#b5b5b5", "axes.linewidth": 0.6, "text.color": INK,
                          "axes.labelcolor": GREY, "xtick.color": GREY, "ytick.color": GREY, "xtick.major.size": 0,
-                         "ytick.major.size": 0, "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round"})
+                         "ytick.major.size": 0, "pdf.fonttype": 42, "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round"})
     calibration, test, names = (read(folder, f"{x}.tsv") for x in ("calibration", "test", "names"))
     missing = {rank: {r["id"] for r in test if r["rank"] == rank and r["in_reference"] == "0"} for rank in RANKS}
     fig, axes = plt.subplots(2, 3, figsize=(7.0, 5.5))

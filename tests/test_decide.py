@@ -146,3 +146,28 @@ def test_the_error_rate_holds(rate, as_paper):
     assert wrong_name <= wrong
     assert wrong / total <= rate + 0.012                     # 6,000 decisions: 3 standard errors at most
     assert wrong / total >= rate / 2                         # and it is not needlessly strict
+
+
+def test_never_over_the_error_rate_when_all_weights_are_equal():
+    """In any set of sequences, at most the error rate are judged wrongly when each in turn is the new one."""
+    rng = random.Random(8)
+    for trial in range(90):
+        rows = []
+        for _ in range(rng.choice((8, 20, 41))):
+            if trial % 3 == 0:
+                best = rng.randrange(500, 1001)
+                own = best - int(rng.expovariate(1 / 60))
+            elif trial % 3 == 1:                             # many ties
+                best = rng.choice((600, 700, 800, 900, 1000))
+                own = best - rng.choice((0, 0, 50, 100))
+            else:                                            # some match nothing, or not their own taxon
+                best = rng.choice((0, 500, 650, 1000))
+                own = rng.choice((0, best))
+            rows.append((BOTH, best, own if own >= 500 else 0, 1))
+        for rate in (0.1, 0.25, 0.5):
+            wrong = 0
+            for k, (_, best, own, _) in enumerate(rows):
+                matches = {name: s for name, s in (("best", best), ("own", own)) if s and (name == "own" or s != own)}
+                outcome, candidates = Limits(rows[:k] + rows[k + 1:], rate).decide(matches)
+                wrong += outcome == "absent" or (candidates is not None and "own" not in candidates)
+            assert wrong <= rate * len(rows)
